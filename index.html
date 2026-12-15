@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planificator concedii</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141210">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planificare CO">
+<meta name="claude:search" content="Planificator de concedii de odihnă pentru o echipă împărțită pe două birouri. Adaugi oamenii cu statutul lor, programezi perioadele, iar aplicația verifică limitele pe perioadă, intervalele de vară de 14 zile și sărbătorile legale, blocând ce nu respectă regulile. Arată ca un registru de planificare cu tabel lunar, panouri albe și accente cărămizii.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pn:light-dark(#ffffff,#211e1b);--ink:light-dark(#141210,#ede9e3);--mu:light-dark(#5f5951,#a8a095);--ln:light-dark(#d3cec6,#3a3530);--ac:light-dark(#c8371e,#ec5f43);--b1:light-dark(#141210,#d9d3ca);--b2:light-dark(#c8371e,#ec5f43);--hol:light-dark(#f1e3c6,#3b301f);--ok:light-dark(#2d6a38,#82c990);--wa:light-dark(#8f5b00,#e9b453);--er:light-dark(#b3261e,#ff8174);--okb:light-dark(#e2eee1,#1c2a1f);--wab:light-dark(#f6e8cc,#33291a);--erb:light-dark(#f8ddd8,#3d1f1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+h1,h2,h3{line-height:1.08;margin:0}h2{font-size:24px;font-weight:800}h3{font-size:18px;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:var(--pn);color:var(--ink);border-radius:6px;cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}button.acc{background:var(--ac);border-color:var(--ac);color:#fff}button.dang{border-color:var(--er);color:var(--er)}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--ln);border-radius:6px;background:var(--pn);color:var(--ink);width:100%}
+:focus-visible{outline:2.5px solid var(--ac);outline-offset:2px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mu)}label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}label.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--ac)}
+.panel{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:18px}
+.view{display:none;padding:24px 0 48px}.view.on{display:block}
+.mu{color:var(--mu)}.sm{font-size:14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln);vertical-align:top}th{font-size:13px;color:var(--mu);font-weight:500}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;border-radius:4px;border:1px solid var(--ln);margin:1px 3px 1px 0;color:var(--ink)}
+.tag.b1{background:var(--b1);color:var(--bg);border-color:var(--b1)}.tag.b2{background:var(--b2);color:#fff;border-color:var(--b2)}.tag.x{background:var(--wab);color:var(--wa);border-color:transparent}.tag.r{background:var(--erb);color:var(--er);border-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mu)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--ink);color:var(--bg);padding:22px 0 18px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:-.01em}
+.top p{margin:6px 0 0;opacity:.75}
+.hctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hctl select{width:auto;background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent);font-weight:700}
+.hctl select option{color:#141210;background:#fff}
+.hctl button{background:transparent;color:var(--bg);border-color:var(--bg)}
+.pill{font-size:13px;padding:5px 10px;border-radius:20px;background:color-mix(in srgb,var(--bg) 14%,transparent)}
+.tabs{display:flex;gap:4px;background:var(--pn);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
+.tabs .in{display:flex;gap:2px;max-width:1240px;margin:0 auto;padding:0 10px;width:100%}
+.tabs a{flex:none;color:var(--mu);text-decoration:none;font-weight:700;padding:13px 12px;border-bottom:3px solid transparent}
+.tabs a.on{color:var(--ink);border-bottom-color:var(--ac)}
+@media(max-width:900px){.tabs{position:static}}
+</style>
+<header class="top"><div class="wrap">
+<div><h1>Concedii de odihnă</h1><p>Planificare C.O. pe două birouri, cu regulile verificate la fiecare programare</p></div>
+<div class="hctl"><label class="sr" style="color:inherit">An <select id="year" aria-label="Anul planificării"></select></label><span id="status" class="pill">Se încarcă…</span><button id="inst" hidden>Instalează aplicația</button></div>
+</div></header>
+<nav class="tabs scroll"><div class="in"><a href="#plan">Plan lunar</a><a href="#vara">Vara</a><a href="#concedii">Programează</a><a href="#oameni">Oameni</a><a href="#raport">Raport</a><a href="#reguli">Reguli</a></div></nav>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.st{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:12px 14px}.st b{display:block;font-size:28px;font-weight:800;line-height:1.1}.st span{font-size:13px;color:var(--mu)}
+.months{display:flex;gap:6px;margin:0 0 12px}.months button{min-width:56px;padding:0 10px}.months button.on{background:var(--ink);color:var(--bg)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mu);margin:0 0 10px}.leg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.gw{background:var(--pn);border:1px solid var(--ln);border-radius:8px}
+.g{border-collapse:separate;border-spacing:0;width:auto;min-width:100%}
+.g th,.g td{padding:0;border-bottom:1px solid var(--ln);border-right:1px solid var(--ln);text-align:center;font-size:12px;height:34px;min-width:30px}
+.g th.nm,.g td.nm{position:sticky;left:0;background:var(--pn);text-align:left;padding:0 10px;min-width:150px;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;z-index:1;color:var(--ink)}
+.g thead th{color:var(--mu);line-height:1.1}.g thead th b{display:block;color:var(--ink);font-size:13px}
+.g .we{background:color-mix(in srgb,var(--ln) 35%,transparent)}.g .ho{background:var(--hol)}
+.g td.c{cursor:pointer}.g td.c:hover{outline:2px solid var(--ac);outline-offset:-2px}
+.g td.L1{background:var(--b1)}.g td.L2{background:var(--b2)}
+.g td.ext{background-image:repeating-linear-gradient(45deg,transparent 0 4px,color-mix(in srgb,var(--hol) 85%,transparent) 4px 8px)}
+.g td.fr{font-weight:800;font-size:13px}.fr.ok{color:var(--ok);background:var(--okb)}.fr.fu{color:var(--wa);background:var(--wab)}.fr.er{color:var(--er);background:var(--erb)}
+.empty{padding:28px;text-align:center}
+</style>
+<main class="wrap">
+<div id="nojs" class="panel" style="margin:24px 0"><h2>Aplicația nu rulează în această previzualizare</h2><p>Previzualizarea în care ai deschis fișierul nu rulează programe, așa că aplicația nu poate porni aici. Deschide pagina în Chrome sau Safari.</p></div>
+<section class="view" id="v-plan">
+<div class="stats" id="stats"></div>
+<div class="months scroll" id="months"></div>
+<div class="leg"><span><i style="background:var(--b1)"></i>Birou 1</span><span><i style="background:var(--b2)"></i>Birou 2</span><span><i style="background:var(--hol)"></i>Sărbătoare legală (nu se scade din C.O.)</span><span>Rândul „Locuri” = câte locuri mai sunt libere în ziua respectivă. Vara se numără pe interval, așa că ziua cu care se prelungește un concediu din cauza unei sărbători nu ocupă loc în intervalul următor.</span></div>
+<div class="gw scroll" id="gantt"></div>
+<p class="mu sm">Apasă pe o căsuță goală ca să programezi omul de pe rândul ei din ziua aceea. Apasă pe o zi colorată ca să modifici concediul.</p>
+</section>
+
+<style>
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.slot{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.slot.full{border-color:var(--ink)}.slot.bad{border-color:var(--er);border-width:2px}
+.slot h3 span{font-weight:500;color:var(--mu);font-size:14px;display:block;margin-top:3px}
+.seats{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.seats i{height:12px;border-radius:2px;background:var(--ln)}.seats i.s1{background:var(--b1)}.seats i.s2{background:var(--b2)}.seats i.sx{background:var(--er)}
+.cnts{display:flex;flex-wrap:wrap;gap:4px}
+.ppl{list-style:none;margin:0;padding:0}.ppl li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.ppl li button{min-height:36px;padding:0 10px;font-size:13px;border-width:1px}
+</style>
+<section class="view" id="v-vara">
+<h2 id="varaT">Vara</h2>
+<p class="mu" id="varaS"></p>
+<div class="slots" id="slots"></div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.lay{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media(min-width:960px){.lay{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.end{font-size:18px;font-weight:700;margin:14px 0 6px}
+.cl{list-style:none;margin:12px 0;padding:0;display:grid;gap:4px}
+.cl li{padding:7px 10px 7px 34px;border-radius:6px;font-size:14px;position:relative}
+.cl li::before{position:absolute;left:11px;font-weight:800}
+.cl .ok{background:var(--okb);color:var(--ok)}.cl .ok::before{content:"✓"}
+.cl .warn{background:var(--wab);color:var(--wa)}.cl .warn::before{content:"!"}
+.cl .err{background:var(--erb);color:var(--er);font-weight:500}.cl .err::before{content:"✕"}
+.cl .info{background:color-mix(in srgb,var(--ln) 40%,transparent);color:var(--ink)}.cl .info::before{content:"i"}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.excb{margin-top:14px;padding:14px;border:2px solid var(--ac);border-radius:8px;display:grid;gap:10px}
+.msg{min-height:1.5em;font-weight:500;margin:10px 0 0}.msg.e{color:var(--er)}.msg.o{color:var(--ok)}
+</style>
+<section class="view" id="v-concedii">
+<div class="lay">
+<div class="panel" id="lf">
+<h2 id="lfT">Programează concediu</h2>
+<p class="mu sm" style="margin:6px 0 14px">Zilele sunt calendaristice. Dacă în concediu pică o sărbătoare legală, ziua respectivă nu se scade din C.O. și concediul se prelungește cu o zi.</p>
+<div class="two">
+<label>Persoana<select id="lPid"></select></label>
+<label>Interval de vară<select id="lSlot"></select></label>
+<label>Începe pe<input type="date" id="lStart"></label>
+<label>Zile C.O.<input type="number" id="lDays" min="1" max="60" inputmode="numeric"></label>
+</div>
+<p class="end" id="lEnd"></p>
+<label class="chk"><input type="checkbox" id="lReq"> Solicitare importantă</label>
+<label>Notă<input id="lNote" placeholder="Nuntă, examen, plecare în străinătate"></label>
+<ul class="cl" id="lChk"></ul>
+<div class="btns"><button class="pri" id="lSave">Programează</button><button id="lFind">Caută primul loc liber</button><button id="lReset">Golește</button><button class="dang" id="lDel" hidden>Șterge concediul</button></div>
+<div class="excb" id="exc" hidden>
+<div><b>Regulile nu permit această programare.</b><div class="mu sm">Conform NOTĂ-ei, șefii ierarhici pot decide altfel. Alege criteriul și scrie motivul, iar programarea rămâne marcată ca excepție.</div></div>
+<label>Criteriu<select id="eCrit"><option>Interesul serviciului</option><option>Concediul de odihnă efectuat în anii anteriori</option><option>Rezultatele profesionale</option><option>Problemele personale</option><option>Alte aspecte</option></select></label>
+<label>Motiv<input id="eNote" placeholder="Aprobat de șeful ierarhic"></label>
+<div><button class="acc" id="eSave">Programează ca excepție</button></div>
+</div>
+<p class="msg" id="lMsg"></p>
+</div>
+<div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:10px"><h3 id="llT">Concedii</h3><label style="width:min(100%,240px)">Filtru<select id="lFilt"></select></label></div>
+<div class="panel" style="padding:4px 12px"><table class="stack" id="lList"></table></div>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-oameni">
+<div class="lay">
+<div>
+<div class="panel">
+<h2 id="pfT">Adaugă o persoană</h2>
+<div class="two" style="margin-top:14px">
+<label>Nume<input id="pName" autocomplete="off"></label>
+<label>Birou<select id="pOff"><option value="1">Birou 1</option><option value="2">Birou 2</option></select></label>
+<label>Gen<select id="pGen"><option value="M">Bărbat</option><option value="F">Femeie</option></select></label>
+<label>Drept C.O.<select id="pEnt"><option value="43">38+5 (43 zile)</option><option value="37">32+5 (37 zile)</option></select></label>
+</div>
+<p class="sm mu" style="margin:14px 0 2px">Statut</p>
+<label class="chk"><input type="checkbox" id="pSb"> Șef birou (SB)</label>
+<label class="chk"><input type="checkbox" id="pSt"> Șef tură / supervizor</label>
+<label class="chk"><input type="checkbox" id="pTeh"> Subofițer cu atribuții tehnice</label>
+<label class="chk"><input type="checkbox" id="pAt"> Operator cu atestat pt. interviu de securitate</label>
+<p class="sm mu" style="margin:14px 0 2px">Istoric pentru rotația de sărbători</p>
+<label class="chk"><input type="checkbox" id="pH1"> A avut C.O. în prima săptămână din 2026</label>
+<label class="chk"><input type="checkbox" id="pH2"> A avut C.O. în ultima săptămână din 2026</label>
+<div class="btns"><button class="pri" id="pSave">Salvează</button><button id="pReset">Golește</button><button class="dang" id="pDel" hidden>Șterge persoana</button></div>
+<p class="msg" id="pMsg"></p>
+</div>
+<details class="panel" style="margin-top:12px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Adaugă mai mulți deodată</summary>
+<p class="mu sm">Câte un nume pe linie. Toți primesc biroul, genul și dreptul alese mai jos. Statutul îl bifezi apoi pentru fiecare.</p>
+<label>Nume<textarea id="bNames" rows="6"></textarea></label>
+<div class="two" style="margin-top:10px"><label>Birou<select id="bOff"><option value="1">Birou 1</option><option value="2">Birou 2</option></select></label><label>Gen<select id="bGen"><option value="M">Bărbat</option><option value="F">Femeie</option></select></label><label>Drept C.O.<select id="bEnt"><option value="43">38+5 (43 zile)</option><option value="37">32+5 (37 zile)</option></select></label></div>
+<div class="btns"><button id="bAdd">Adaugă lista</button></div><p class="msg" id="bMsg"></p>
+</details>
+</div>
+<div><h3 id="plT" style="margin-bottom:10px">Oameni</h3><div class="panel" style="padding:4px 12px"><table class="stack" id="pList"></table></div></div>
+</div>
+</section>
+
+<style>
+.rg{display:grid;gap:18px}
+.lim td input{width:90px}
+.hl li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--ln);font-size:14px;list-style:none}
+.hl{margin:0;padding:0}
+</style>
+<style>
+.rph{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:end;margin-bottom:8px}
+@media print{body{background:#fff}.top,.tabs,.view:not(#v-raport),.rph .btns,#rMsg{display:none!important}#v-raport{display:block!important;padding:0}.rep{display:block}.mc{break-inside:avoid;page-break-inside:avoid;margin-bottom:14px}}
+</style>
+<section class="view" id="v-raport">
+<div class="rph"><div><h2 id="repT">Raport</h2><p class="mu sm" style="margin:6px 0 0">Fiecare lună e un calendar cu cine e în concediu în fiecare zi, iar sub el sunt listate perioadele. Negru înseamnă Birou 1, roșu Birou 2, iar zilele cu dungi sunt sărbători legale care nu se scad din C.O.</p></div>
+<div class="btns" style="margin:0"><button class="pri" id="rXlsx">Exportă Excel</button><button id="rHtml">Descarcă raportul</button><button id="rPrint" hidden>Printează</button></div></div>
+<p class="msg" id="rMsg"></p>
+<div id="rep" class="rep"></div>
+</section>
+<section class="view" id="v-reguli">
+<div class="lay">
+<div class="rg">
+<div class="panel"><h2>Limite</h2><p class="mu sm">Valorile implicite vin de pe foaia „Reguli concediu de odihnă 2027”. „De regulă” înseamnă că peste valoarea asta primești avertisment, iar „Maxim” înseamnă că peste ea programarea e blocată.</p><table class="lim" id="limT"></table></div>
+<div class="panel"><h2>Perioada de vară</h2><p class="mu sm">7 intervale de câte 14 zile, începând de la data aleasă pentru fiecare an.</p><div id="sumT" class="rg" style="gap:10px;margin-top:10px"></div></div>
+</div>
+<div class="rg">
+<div class="panel"><h2 id="holTT">Sărbători legale</h2><p class="mu sm">Calculate automat după Codul muncii, art. 139, inclusiv Paștele și Rusaliile ortodoxe. Poți dezactiva o zi sau adăuga una nouă, de exemplu o zi liberă stabilită prin hotărâre.</p><ul class="hl" id="holL"></ul>
+<div class="two" style="margin-top:10px"><label>Dată<input type="date" id="hD"></label><label>Denumire<input id="hN" placeholder="Zi liberă prin HG"></label></div><div class="btns"><button id="hAdd">Adaugă ziua</button></div></div>
+<div class="panel"><h2>Salvare și export</h2><p class="mu sm" id="saveInfo"></p>
+<div class="btns"><button id="xCsv">Exportă planul (Excel CSV)</button><button id="xJson">Copie de rezervă</button><label style="display:inline-grid"><span class="sr" style="position:absolute;left:-9999px">Importă</span><input type="file" id="xImp" accept=".json,application/json" style="min-height:44px"></label></div>
+<div id="impBox" class="btns" hidden><span id="impTxt" class="sm"></span><button class="acc" id="impGo">Înlocuiește tot cu fișierul</button></div>
+<p class="msg" id="xMsg"></p></div>
+</div>
+</div>
+</section>
+</main>
+
+<script>
+{
+//CORE
+const pad=n=>String(n).padStart(2,'0');
+const iso=(y,m,d)=>y+'-'+pad(m)+'-'+pad(d);
+const toN=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5;
+const fromN=n=>{const d=new Date(n*864e5);return iso(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate())};
+const add=(s,k)=>fromN(toN(s)+k);
+const dm=s=>s.slice(8,10)+'.'+s.slice(5,7);
+const dmy=s=>dm(s)+'.'+s.slice(0,4);
+const yr=s=>+s.slice(0,4);
+const dow=s=>new Date(toN(s)*864e5).getUTCDay();
+const YEARS=[2027,2028,2029,2030];
+const DEF={lim:{offTot:5,offBir:3,sumTot:6,sumBirWarn:3,sumBir:4,stWarn:1,st:2,tehWarn:1,teh:2,at:1,sb:1,femTot:3,femBir:1,perWarn:4,per:5},summer:{2027:'2027-06-07',2028:'2028-06-05',2029:'2029-06-04',2030:'2030-06-03'},holOff:[],holAdd:[]};
+const S={people:{},leaves:{},cfg:JSON.parse(JSON.stringify(DEF))};
+function mergeCfg(c){const d=JSON.parse(JSON.stringify(DEF));if(!c)return d;return{lim:{...d.lim,...(c.lim||{})},summer:{...d.summer,...(c.summer||{})},holOff:Array.isArray(c.holOff)?[...c.holOff]:[],holAdd:Array.isArray(c.holAdd)?c.holAdd.map(h=>({d:String(h.d),n:String(h.n||'')})):[]}}
+function easter(y){const a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,m=Math.floor((d+e+114)/31),day=(d+e+114)%31+1;return add(iso(y,m,day),13)}
+function autoHol(y){const e=easter(y);return[[iso(y,1,1),'Anul Nou'],[iso(y,1,2),'Anul Nou (a doua zi)'],[iso(y,1,6),'Boboteaza'],[iso(y,1,7),'Sf. Ioan Botezătorul'],[iso(y,1,24),'Unirea Principatelor'],[add(e,-2),'Vinerea Mare'],[e,'Paștele'],[add(e,1),'A doua zi de Paște'],[iso(y,5,1),'Ziua Muncii'],[iso(y,6,1),'Ziua Copilului'],[add(e,49),'Rusaliile'],[add(e,50),'A doua zi de Rusalii'],[iso(y,8,15),'Adormirea Maicii Domnului'],[iso(y,11,30),'Sf. Andrei'],[iso(y,12,1),'Ziua Națională'],[iso(y,12,25),'Crăciunul'],[iso(y,12,26),'A doua zi de Crăciun']]}
+let HC={},EC=new Map();
+function resetCache(){HC={};EC=new Map()}
+function holMap(y){if(HC[y])return HC[y];const m=new Map();for(const[d,n]of autoHol(y)){if(!S.cfg.holOff.includes(d))m.set(d,m.has(d)?m.get(d)+' / '+n:n)}for(const h of S.cfg.holAdd)if(yr(h.d)===y)m.set(h.d,h.n||'Zi liberă');return HC[y]=m}
+const isHol=s=>holMap(yr(s)).has(s);
+function endOf(start,days){const k=start+'|'+days;if(EC.has(k))return EC.get(k);let c=0,s=start,g=0;for(;;){if(!isHol(s)){c++;if(c>=days)break}s=add(s,1);if(++g>500)break}EC.set(k,s);return s}
+function range(a,b){const r=[];for(let s=a;s<=b;s=add(s,1))r.push(s);return r}
+const sStart=y=>S.cfg.summer[y]||iso(y,6,7);
+const sEnd=y=>add(sStart(y),97);
+const inSummer=s=>s>=sStart(yr(s))&&s<=sEnd(yr(s));
+const slots=y=>[0,1,2,3,4,5,6].map(i=>({i,start:add(sStart(y),14*i),end:add(sStart(y),14*i+13)}));
+const slotOf=s=>inSummer(s)?Math.floor((toN(s)-toN(sStart(yr(s))))/14):-1;
+function rec(s,P){if(!P||inSummer(s))return 0;const y=yr(s),a=P.ent==37;if(s<=iso(y,3,20))return a?8:9;if(s<sStart(y))return a?8:10;return a?7:10}
+const lend=o=>endOf(o.start,o.days);
+const nm=P=>P?P.name:'?';
+const wk=(y,f)=>f?[iso(y,1,1),iso(y,1,7)]:[iso(y,12,25),iso(y,12,31)];
+const covers=(a,b,[x,z])=>a<=z&&b>=x;
+function check(L){
+const out=[],lim=S.cfg.lim,P=S.people[L.pid];
+if(!P)return[{l:'err',m:'Alege persoana.'}];
+if(!L.start||!/^\d{4}-\d\d-\d\d$/.test(L.start)||!(L.days>0))return[{l:'err',m:'Completează data de început și numărul de zile.'}];
+const y=yr(L.start),end=endOf(L.start,L.days),rng=range(L.start,end);
+const others=Object.values(S.leaves).filter(o=>o.id!==L.id&&S.people[o.pid]).map(o=>({...o,end:lend(o)}));
+const mine=others.filter(o=>o.pid===L.pid);
+const ov=mine.find(o=>o.start<=end&&o.end>=L.start);
+if(ov)out.push({l:'err',m:`Se suprapune cu alt concediu al lui ${P.name} (${dm(ov.start)}–${dmy(ov.end)}).`});
+const myY=mine.filter(o=>yr(o.start)===y),per=myY.length+1;
+if(per>lim.per)out.push({l:'err',m:`Ar fi a ${per}-a perioadă în ${y}. Maxim ${lim.per}.`});
+else if(per>lim.perWarn)out.push({l:'warn',m:`A ${per}-a perioadă în ${y} (regula: max. ${lim.perWarn}/${lim.per}).`});
+else out.push({l:'ok',m:`Perioada ${per} din max. ${lim.perWarn}/${lim.per} în ${y}.`});
+const used=myY.reduce((s,o)=>s+(+o.days||0),0)+(+L.days);
+if(used>P.ent)out.push({l:'err',m:`Depășește dreptul: ${used} din ${P.ent} zile în ${y}.`});
+else out.push({l:'ok',m:`Zile C.O. în ${y}: ${used} din ${P.ent} (rămân ${P.ent-used}).`});
+const h=rng.filter(isHol);
+if(h.length)out.push({l:'info',m:`Prinde ${h.length===1?'o sărbătoare legală':h.length+' sărbători legale'} (${h.map(d=>dm(d)+' '+holMap(yr(d)).get(d)).join(', ')}), care nu se ${h.length===1?'scade':'scad'} din C.O. Concediul se termină pe ${dmy(end)}.`});
+let groups=[];const sum=inSummer(L.start);
+if(sum){const k=slotOf(L.start),sl=slots(y)[k];
+if(L.start!==sl.start)out.push({l:'err',m:`Vara se programează pe intervale. Intervalul ${k+1} începe pe ${dmy(sl.start)}.`});
+if(+L.days!==14)out.push({l:'warn',m:'Intervalele de vară sunt de 14 zile.'});
+const mem=others.filter(o=>inSummer(o.start)&&yr(o.start)===y&&slotOf(o.start)===k).map(o=>S.people[o.pid]);
+groups=[{lab:`intervalul ${k+1} (${dm(sl.start)}–${dm(sl.end)})`,ppl:[...mem,P],s:true}];
+}else{
+if(rng.some(inSummer))out.push({l:'warn',m:'Concediul intră în perioada de vară, care se planifică pe intervale de 14 zile.'});
+for(const d of rng){const ppl=others.filter(o=>o.start<=d&&o.end>=d).map(o=>S.people[o.pid]);groups.push({lab:dmy(d),ppl:[...ppl,P],s:inSummer(d)})}
+}
+const R=[
+{n:'Persoane în concediu',c:g=>g.ppl.length,mx:g=>g.s?lim.sumTot:lim.offTot},
+{n:`Din Birou ${P.office}`,c:g=>g.ppl.filter(p=>p.office==P.office).length,mx:g=>g.s?lim.sumBir:lim.offBir,w:g=>g.s?lim.sumBirWarn:null},
+{n:'Șefi de birou',on:P.sb,c:g=>g.ppl.filter(p=>p.sb).length,mx:()=>lim.sb},
+{n:'Șefi de tură / supervizori',on:P.st,c:g=>g.ppl.filter(p=>p.st).length,mx:()=>lim.st,w:()=>lim.stWarn},
+{n:'Subofițeri tehnici',on:P.teh,c:g=>g.ppl.filter(p=>p.teh).length,mx:()=>lim.teh,w:()=>lim.tehWarn},
+{n:'Operatori cu atestat interviu',on:P.at,c:g=>g.ppl.filter(p=>p.at).length,mx:()=>lim.at},
+{n:'Femei',on:P.gender==='F',c:g=>g.ppl.filter(p=>p.gender==='F').length,mx:()=>lim.femTot},
+{n:`Femei din Birou ${P.office}`,on:P.gender==='F',c:g=>g.ppl.filter(p=>p.gender==='F'&&p.office==P.office).length,mx:()=>lim.femBir}];
+for(const r of R){if(r.on===false)continue;let worst=null;
+for(const g of groups){const c=r.c(g),mx=r.mx(g),w=r.w?r.w(g):null,lv=c>mx?2:(w!=null&&c>w)?1:0;if(!worst||lv>worst.lv||(lv===worst.lv&&c-mx>worst.c-worst.mx))worst={lv,c,mx,w,g}}
+if(!worst)continue;const{lv,c,mx,g}=worst,lab=groups.length>1?` (cel mai aglomerat: ${g.lab})`:` în ${g.lab}`;
+out.push({l:['ok','warn','err'][lv],m:`${r.n}: ${c} din max. ${mx}${lv===1?` (de regulă ${worst.w})`:''}${lab}.`})}
+for(const f of[true,false])for(const Y of[y,y+1]){const w=wk(Y,f);if(!covers(L.start,end,w))continue;
+const had=mine.some(o=>covers(o.start,o.end,wk(Y-1,f)))||(Y-1===2026&&(f?P.h1:P.h2));
+const t=f?'prima':'ultima';
+out.push(had?{l:'warn',m:`${P.name} a avut C.O. în ${t} săptămână din ${Y-1}. Prioritate au cei care nu au avut.`}:{l:'ok',m:`${t[0].toUpperCase()+t.slice(1)} săptămână din ${Y}: nu a avut C.O. în ${t} săptămână din ${Y-1}.`})}
+const r=rec(L.start,P);if(r&&+L.days!==r)out.push({l:'info',m:`De regulă, în această perioadă: ${r} zile (${P.ent==37?'32+5':'38+5'}).`});
+const ord={err:0,warn:1,info:2,ok:3};return out.sort((a,b)=>ord[a.l]-ord[b.l]);
+}
+//ENDCORE
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const MON=['Ian','Feb','Mar','Apr','Mai','Iun','Iul','Aug','Sep','Oct','Noi','Dec'];
+const MONL=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
+const WD=['D','L','M','M','J','V','S'];
+let Y=2027,M=1,db=null,MODE='loading',ready=false,editL=null,editP=null,ro=false;
+try{const t=JSON.parse(localStorage.getItem('co-ui')||'{}');if(YEARS.includes(t.Y))Y=t.Y;if(t.M>=1&&t.M<=12)M=t.M}catch(e){}
+const saveUi=()=>{try{localStorage.setItem('co-ui',JSON.stringify({Y,M}))}catch(e){}};
+const people=()=>Object.values(S.people).sort((a,b)=>a.office-b.office||a.name.localeCompare(b.name,'ro'));
+const leavesY=y=>Object.values(S.leaves).filter(o=>S.people[o.pid]&&yr(o.start)===y).sort((a,b)=>a.start.localeCompare(b.start));
+const tagsOf=P=>`<span class="tag b${P.office==2?2:1}">B${P.office==2?2:1}</span>${P.gender==='F'?'<span class="tag">F</span>':''}${P.sb?'<span class="tag">SB</span>':''}${P.st?'<span class="tag">ȘT</span>':''}${P.teh?'<span class="tag">TEH</span>':''}${P.at?'<span class="tag">AT</span>':''}`;
+function setStatus(t){$('#status').textContent=t}
+function statusOk(){setStatus(MODE==='db'?'Salvat în cloud':'Salvat pe acest dispozitiv')}
+
+const LS='co-planner-v1';
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.people=j.people||{};S.leaves=j.leaves||{};S.cfg=mergeCfg(j.cfg)}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){setStatus('Nu s-a putut salva local')}}
+async function w(path,data){if(!ready||ro)throw new Error('ro');if(MODE==='db'){setStatus('Se salvează…');try{if(data===null)await db.doc(path).delete();else await db.doc(path).set(data);statusOk()}catch(e){if(e&&e.code==='invalid_argument'){ro=true;setStatus('Doar citire')}else setStatus('Nu s-a salvat. Încearcă din nou.');throw e}}else{saveLocal();statusOk()}}
+async function putPerson(P){S.people[P.id]=P;resetCache();renderAll();await w('people/'+P.id,P)}
+async function putLeave(L){S.leaves[L.id]=L;renderAll();await w('leaves/'+L.id,L)}
+async function rmLeave(id){delete S.leaves[id];renderAll();await w('leaves/'+id,null)}
+async function rmPerson(id){const ls=Object.values(S.leaves).filter(o=>o.pid===id);delete S.people[id];ls.forEach(o=>delete S.leaves[o.id]);renderAll();await w('people/'+id,null);for(const o of ls)await w('leaves/'+o.id,null)}
+let cfgT=null;
+function putCfg(){resetCache();renderAll(true);clearTimeout(cfgT);cfgT=setTimeout(()=>w('cfg/main',JSON.parse(JSON.stringify(S.cfg))).catch(()=>{}),600)}
+
+function renderStats(){const ls=leavesY(Y),ps=people();const days=ls.reduce((s,o)=>s+(+o.days||0),0),ent=ps.reduce((s,p)=>s+(+p.ent||0),0);
+const it=[[ps.length,'oameni în evidență'],[ls.length,`perioade programate în ${Y}`],[`${days}<small style="font-size:15px;color:var(--mu)"> / ${ent}</small>`,'zile C.O. programate'],[ls.filter(o=>o.exc).length,'excepții aprobate'],[ls.filter(o=>o.req).length,'solicitări importante']];
+$('#stats').innerHTML=it.map(([a,b])=>`<div class="st"><b>${a}</b><span>${b}</span></div>`).join('')}
+function coverage(a,b){const m={};for(const o of Object.values(S.leaves)){if(!S.people[o.pid])continue;const e=lend(o);if(e<a||o.start>b)continue;for(let s=o.start<a?a:o.start;s<=e&&s<=b;s=add(s,1))(m[s]=m[s]||[]).push(o)}return m}
+const dayCnt=(d,L)=>inSummer(d)?L.filter(o=>!inSummer(o.start)||(yr(o.start)===yr(d)&&slotOf(o.start)===slotOf(d))).length:L.length;
+function renderPlan(){renderStats();
+$('#months').innerHTML=MON.map((x,i)=>`<button data-m="${i+1}" class="${i+1===M?'on':''}" aria-pressed="${i+1===M}">${x}</button>`).join('');
+const ps=people();if(!ps.length){$('#gantt').innerHTML='<div class="empty"><h3>Începe cu lista de oameni</h3><p class="mu">Adaugă oamenii cu biroul și statutul lor, apoi îi programezi aici.</p><p><a href="#oameni"><button class="pri">Adaugă oameni</button></a></p></div>';return}
+const n=new Date(Date.UTC(Y,M,0)).getUTCDate(),days=[...Array(n)].map((_,i)=>iso(Y,M,i+1)),cov=coverage(days[0],days[n-1]),lim=S.cfg.lim;
+const cls=d=>isHol(d)?'ho':(dow(d)%6===0?'we':'');
+let h=`<table class="g"><thead><tr><th class="nm">${MONL[M-1]} ${Y}</th>${days.map(d=>`<th class="${cls(d)}" title="${esc(holMap(Y).get(d)||'')}"><b>${+d.slice(8)}</b>${WD[dow(d)]}</th>`).join('')}</tr>`;
+h+=`<tr><th class="nm">Locuri</th>${days.map(d=>{const L=cov[d]||[],c=dayCnt(d,L),mx=inSummer(d)?lim.sumTot:lim.offTot,f=mx-c,b1=L.filter(o=>S.people[o.pid].office!=2).length;return`<td class="fr ${f<0?'er':f===0?'fu':'ok'}" title="${c} în concediu (B1: ${b1}, B2: ${c-b1}), max. ${mx}">${f}</td>`}).join('')}</tr></thead><tbody>`;
+for(const P of ps){h+=`<tr><td class="nm" title="${esc(P.name)}">${esc(P.name)}</td>`;for(const d of days){const o=(cov[d]||[]).find(x=>x.pid===P.id);h+=o?`<td class="c L${P.office==2?2:1}${isHol(d)?' ext':''}" data-lid="${esc(o.id)}" title="${esc(P.name)}: ${dm(o.start)}–${dmy(lend(o))}${o.exc?' (excepție)':''}"></td>`:`<td class="c ${cls(d)}" data-pid="${esc(P.id)}" data-d="${d}"></td>`}h+='</tr>'}
+$('#gantt').innerHTML=h+'</tbody></table>'}
+
+function renderVara(){const sl=slots(Y),lim=S.cfg.lim;$('#varaT').textContent=`Vara ${Y}`;$('#varaS').textContent=`${dmy(sStart(Y))} – ${dmy(sEnd(Y))}: 7 intervale de câte 14 zile, ${lim.sumTot} cadre pe interval, de regulă ${lim.sumBirWarn}, maxim ${lim.sumBir} din același birou.`;
+$('#slots').innerHTML=sl.map(s=>{const mem=Object.values(S.leaves).filter(o=>S.people[o.pid]&&inSummer(o.start)&&yr(o.start)===Y&&slotOf(o.start)===s.i).map(o=>({o,P:S.people[o.pid]})).sort((a,b)=>a.P.office-b.P.office);
+const c=f=>mem.filter(x=>f(x.P)).length,b1=c(p=>p.office!=2),b2=mem.length-b1;
+const ch=(t,v,mx,wn)=>`<span class="tag ${v>mx?'r':(wn!=null&&v>wn)||v===mx&&mx>0?'x':''}">${t} ${v}/${mx}</span>`;
+const bad=mem.length>lim.sumTot||b1>lim.sumBir||b2>lim.sumBir;
+const seats=[...Array(Math.max(lim.sumTot,mem.length))].map((_,i)=>`<i class="${i<mem.length?(i>=lim.sumTot?'sx':mem[i].P.office==2?'s2':'s1'):''}"></i>`).join('');
+return`<div class="slot ${bad?'bad':mem.length>=lim.sumTot?'full':''}"><h3>Interval ${s.i+1}<span>${dmy(s.start)} – ${dmy(s.end)}</span></h3>
+<div class="seats" style="grid-template-columns:repeat(${Math.max(lim.sumTot,mem.length)},1fr)" aria-label="${mem.length} din ${lim.sumTot} locuri ocupate">${seats}</div>
+<div class="cnts">${ch('Total',mem.length,lim.sumTot)}${ch('B1',b1,lim.sumBir,lim.sumBirWarn)}${ch('B2',b2,lim.sumBir,lim.sumBirWarn)}${ch('ȘT',c(p=>p.st),lim.st,lim.stWarn)}${ch('TEH',c(p=>p.teh),lim.teh,lim.tehWarn)}${ch('AT',c(p=>p.at),lim.at)}${ch('SB',c(p=>p.sb),lim.sb)}${ch('F',c(p=>p.gender==='F'),lim.femTot)}</div>
+<ul class="ppl">${mem.map(x=>`<li><span>${esc(x.P.name)} ${tagsOf(x.P)}${x.o.exc?'<span class="tag x">excepție</span>':''}</span><button data-lid="${esc(x.o.id)}">Modifică</button></li>`).join('')||'<li class="mu">Niciun om programat</li>'}</ul>
+<button data-slot="${s.start}" ${mem.length>=lim.sumTot?'':'class="pri"'}>Adaugă în interval</button></div>`}).join('')}
+
+function fillSelects(){const ps=people(),o=ps.map(P=>`<option value="${esc(P.id)}">${esc(P.name)} · B${P.office==2?2:1}</option>`).join('');
+const v=$('#lPid').value;$('#lPid').innerHTML='<option value="">Alege…</option>'+o;if(S.people[v])$('#lPid').value=v;
+const f=$('#lFilt').value;$('#lFilt').innerHTML='<option value="">Toți</option><option value="b1">Birou 1</option><option value="b2">Birou 2</option><option value="x">Doar excepții</option><option value="r">Solicitări importante</option>'+o;$('#lFilt').value=f||'';
+const sv=$('#lSlot').value;const ys=[...new Set([Y,$('#lStart').value?yr($('#lStart').value):Y])].filter(y=>y>2000);
+$('#lSlot').innerHTML='<option value="">În afara verii</option>'+ys.map(y=>slots(y).map(s=>`<option value="${s.start}">Vara ${y}, interval ${s.i+1}: ${dm(s.start)}–${dm(s.end)}</option>`).join('')).join('');$('#lSlot').value=sv;
+$('#year').innerHTML=YEARS.map(y=>`<option ${y===Y?'selected':''}>${y}</option>`).join('')}
+function renderList(){const f=$('#lFilt').value;let ls=leavesY(Y);
+if(f==='b1')ls=ls.filter(o=>S.people[o.pid].office!=2);else if(f==='b2')ls=ls.filter(o=>S.people[o.pid].office==2);else if(f==='x')ls=ls.filter(o=>o.exc);else if(f==='r')ls=ls.filter(o=>o.req);else if(f)ls=ls.filter(o=>o.pid===f);
+$('#llT').textContent=`Concedii ${Y} (${ls.length})`;
+$('#lList').innerHTML='<thead><tr><th>Persoana</th><th>Perioada</th><th>Zile</th><th>Detalii</th><th></th></tr></thead><tbody>'+(ls.map(o=>{const P=S.people[o.pid];return`<tr><td>${esc(P.name)}<br>${tagsOf(P)}</td><td>${dm(o.start)} – ${dmy(lend(o))}${inSummer(o.start)?`<br><span class="mu sm">vară, interval ${slotOf(o.start)+1}</span>`:''}</td><td>${o.days}</td><td>${o.req?'<span class="tag x">solicitare</span>':''}${o.exc?`<span class="tag r">excepție: ${esc(o.exc.crit)}</span>`:''}${o.note?`<div class="sm">${esc(o.note)}</div>`:''}${o.exc&&o.exc.note?`<div class="sm mu">${esc(o.exc.note)}</div>`:''}</td><td><button data-lid="${esc(o.id)}" style="min-height:36px;font-size:13px">Modifică</button></td></tr>`}).join('')||'<tr><td colspan="5" class="mu">Nimic programat încă.</td></tr>')+'</tbody>'}
+function renderPeople(){const ps=people();$('#plT').textContent=`Oameni (${ps.length})`;
+$('#pList').innerHTML='<thead><tr><th>Nume</th><th>Statut</th><th>Zile '+Y+'</th><th>Perioade</th><th></th></tr></thead><tbody>'+(ps.map(P=>{const ls=leavesY(Y).filter(o=>o.pid===P.id),u=ls.reduce((s,o)=>s+(+o.days||0),0);return`<tr><td>${esc(P.name)}</td><td>${tagsOf(P)}</td><td>${u} / ${P.ent}</td><td>${ls.length}</td><td><button data-pid="${esc(P.id)}" style="min-height:36px;font-size:13px">Modifică</button></td></tr>`}).join('')||'<tr><td colspan="5" class="mu">Lista e goală. Adaugă primul om din formular.</td></tr>')+'</tbody>'}
+const LIMS=[['offTot','În afara verii: persoane în concediu',null],['offBir','În afara verii: din același birou',null],['sumTot','Vara: cadre pe interval',null],['sumBir','Vara: din același birou','sumBirWarn'],['st','Șefi de tură / supervizori','stWarn'],['teh','Subofițeri cu atribuții tehnice','tehWarn'],['at','Operatori cu atestat interviu',null],['sb','Șefi de birou',null],['femTot','Femei, total',null],['femBir','Femei din același birou',null],['per','Perioade pe an de persoană','perWarn']];
+function renderRules(force){const l=S.cfg.lim,a=document.activeElement;
+if(force||!$('#limT').contains(a))$('#limT').innerHTML='<thead><tr><th>Regula</th><th>De regulă</th><th>Maxim</th></tr></thead><tbody>'+LIMS.map(([k,t,wk])=>`<tr><td style="color:var(--ink)">${t}</td><td>${wk?`<input type="number" min="0" data-lim="${wk}" value="${l[wk]}" aria-label="${t}, de regulă">`:'—'}</td><td><input type="number" min="0" data-lim="${k}" value="${l[k]}" aria-label="${t}, maxim"></td></tr>`).join('')+'</tbody>';
+if(force||!$('#sumT').contains(a))$('#sumT').innerHTML=YEARS.map(y=>`<label>Vara ${y} începe pe<input type="date" data-sum="${y}" value="${sStart(y)}"></label><div class="sm mu" style="margin-top:-4px">${slots(y).map(s=>`${s.i+1}: ${dm(s.start)}–${dm(s.end)}`).join(' · ')}</div>`).join('');
+$('#holTT').textContent=`Sărbători legale ${Y}`;const auto=autoHol(Y),adds=S.cfg.holAdd.filter(h=>yr(h.d)===Y);
+$('#holL').innerHTML=auto.map(([d,n])=>`<li><label class="chk" style="min-height:36px"><input type="checkbox" data-hol="${d}" ${S.cfg.holOff.includes(d)?'':'checked'}> ${dm(d)} · ${WD[dow(d)]} · ${n}</label></li>`).join('')+adds.map(h=>`<li><span>${dm(h.d)} · ${WD[dow(h.d)]} · ${esc(h.n)} <span class="tag">adăugată</span></span><button data-hrm="${esc(h.d)}" style="min-height:36px;font-size:13px">Scoate</button></li>`).join('');
+$('#saveInfo').textContent=MODE==='db'?'Datele se salvează automat în cloud și sunt aceleași pe telefon și pe calculator.':'Datele se salvează în acest browser. Fă din când în când o copie de rezervă.'}
+function renderAll(force){fillSelects();renderPlan();renderVara();renderList();renderPeople();renderRules(force);renderReport();if($('#v-concedii').classList.contains('on'))updForm(true)}
+
+function readForm(){return{id:editL||undefined,pid:$('#lPid').value,start:$('#lStart').value,days:parseInt($('#lDays').value,10)||0,req:$('#lReq').checked,note:$('#lNote').value.trim()}}
+function updForm(keep){const L=readForm();if(!keep){$('#exc').hidden=true;$('#lMsg').textContent=''}
+if(L.start&&L.days>0&&/^\d{4}/.test(L.start)){const e=endOf(L.start,L.days);$('#lEnd').textContent=`${dmy(L.start)} → ${dmy(e)} · ${range(L.start,e).length} zile calendaristice`}else $('#lEnd').textContent='';
+const r=L.pid||L.start?check(L):[];$('#lChk').innerHTML=r.map(x=>`<li class="${x.l}">${esc(x.m)}</li>`).join('');return r}
+function newLeave(pid,start,days){editL=null;$('#lfT').textContent='Programează concediu';$('#lDel').hidden=true;$('#lSave').textContent='Programează';
+$('#lPid').value=pid&&S.people[pid]?pid:'';$('#lStart').value=start||'';$('#lReq').checked=false;$('#lNote').value='';
+const P=S.people[pid];$('#lDays').value=days||(start&&P?(inSummer(start)?14:rec(start,P)):'')||'';syncSlot();go('concedii');updForm()}
+function editLeave(id){const o=S.leaves[id];if(!o)return;editL=id;$('#lfT').textContent='Modifică concediul';$('#lDel').hidden=false;$('#lDel').textContent='Șterge concediul';$('#lSave').textContent='Salvează modificarea';
+$('#lPid').value=o.pid;$('#lStart').value=o.start;$('#lDays').value=o.days;$('#lReq').checked=!!o.req;$('#lNote').value=o.note||'';syncSlot();go('concedii');updForm()}
+function syncSlot(){const s=$('#lStart').value;fillSelects();$('#lSlot').value=s&&/^\d{4}/.test(s)&&inSummer(s)?slots(yr(s))[slotOf(s)].start:''}
+async function saveL(exc){const L=readForm();const r=check(L);if(!exc&&r.some(x=>x.l==='err')){$('#exc').hidden=false;$('#lMsg').className='msg e';$('#lMsg').textContent='Programarea încalcă regulile marcate cu ✕.';return}
+const prev=editL?S.leaves[editL]:null;const o={id:editL||uid(),pid:L.pid,start:L.start,days:L.days,req:L.req,note:L.note,exc:exc||(prev&&prev.exc&&r.some(x=>x.l==='err')?prev.exc:null)};
+try{await putLeave(o);const P=S.people[o.pid];$('#lMsg').className='msg o';$('#lMsg').textContent=`${P.name}: ${dm(o.start)}–${dmy(lend(o))} ${editL?'modificat':'programat'}${o.exc?' ca excepție':''}.`;editL=o.id;$('#lfT').textContent='Modifică concediul';$('#lDel').hidden=false;$('#lSave').textContent='Salvează modificarea';$('#exc').hidden=true;updForm(true)}catch(e){$('#lMsg').className='msg e';$('#lMsg').textContent='Nu s-a putut salva.'}}
+function findFree(){const L=readForm(),P=S.people[L.pid];if(!P){$('#lMsg').className='msg e';$('#lMsg').textContent='Alege întâi persoana.';return}
+let s=L.start&&yr(L.start)===Y?L.start:iso(Y,1,1);const stop=iso(Y,12,31);
+for(;s<=stop;s=add(s,1)){const c={...L,start:s};if(inSummer(s)){if(slots(Y)[slotOf(s)].start!==s)continue;c.days=14}else if(!L.days)c.days=rec(s,P)||10;
+if(c.start===L.start&&c.days===L.days&&L.start)continue;
+if(!check(c).some(x=>x.l==='err')){$('#lStart').value=s;$('#lDays').value=c.days;syncSlot();updForm();$('#lMsg').className='msg o';$('#lMsg').textContent=`Primul loc liber: ${dmy(s)}.`;return}}
+$('#lMsg').className='msg e';$('#lMsg').textContent=`Nu mai e niciun loc liber pentru ${P.name} în ${Y}.`}
+
+function readP(){return{name:$('#pName').value.trim().replace(/\s+/g,' '),office:+$('#pOff').value,gender:$('#pGen').value,ent:+$('#pEnt').value,sb:$('#pSb').checked,st:$('#pSt').checked,teh:$('#pTeh').checked,at:$('#pAt').checked,h1:$('#pH1').checked,h2:$('#pH2').checked}}
+function newP(){editP=null;$('#pfT').textContent='Adaugă o persoană';$('#pDel').hidden=true;$('#pName').value='';['#pSb','#pSt','#pTeh','#pAt','#pH1','#pH2'].forEach(s=>$(s).checked=false);$('#pMsg').textContent=''}
+function editPerson(id){const P=S.people[id];if(!P)return;editP=id;$('#pfT').textContent='Modifică persoana';$('#pDel').hidden=false;$('#pDel').textContent='Șterge persoana';$('#pName').value=P.name;$('#pOff').value=P.office==2?'2':'1';$('#pGen').value=P.gender==='F'?'F':'M';$('#pEnt').value=P.ent==37?'37':'43';
+$('#pSb').checked=!!P.sb;$('#pSt').checked=!!P.st;$('#pTeh').checked=!!P.teh;$('#pAt').checked=!!P.at;$('#pH1').checked=!!P.h1;$('#pH2').checked=!!P.h2;$('#pMsg').textContent='';$('#pName').focus();window.scrollTo({top:0})}
+
+const VIEWS=['plan','vara','concedii','oameni','raport','reguli'];
+function go(v){if(location.hash!=='#'+v)location.hash=v;else show()}
+function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'plan';VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='concedii')updForm(true);if(v==='raport'&&$('#rep').dataset.stale!=='')renderReport()}
+addEventListener('hashchange',show);
+
+$('#year').onchange=e=>{Y=+e.target.value;saveUi();renderAll(true)};
+$('#months').onclick=e=>{const b=e.target.closest('[data-m]');if(b){M=+b.dataset.m;saveUi();renderPlan()}};
+$('#gantt').onclick=e=>{const t=e.target.closest('td');if(!t)return;if(t.dataset.lid)editLeave(t.dataset.lid);else if(t.dataset.d)newLeave(t.dataset.pid,t.dataset.d)};
+$('#slots').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.lid)editLeave(b.dataset.lid);else if(b.dataset.slot)newLeave('',b.dataset.slot,14)};
+$('#lList').onclick=e=>{const b=e.target.closest('[data-lid]');if(b)editLeave(b.dataset.lid)};
+$('#lFilt').onchange=renderList;
+$('#lPid').onchange=()=>{const P=S.people[$('#lPid').value],s=$('#lStart').value;if(P&&s&&!$('#lDays').value)$('#lDays').value=inSummer(s)?14:rec(s,P);updForm()};
+$('#lStart').oninput=()=>{syncSlot();updForm()};
+$('#lDays').oninput=()=>updForm();$('#lReq').onchange=()=>{};
+$('#lSlot').onchange=()=>{const v=$('#lSlot').value;if(v){$('#lStart').value=v;$('#lDays').value=14}else if($('#lStart').value&&inSummer($('#lStart').value)){$('#lStart').value=''}updForm()};
+$('#lSave').onclick=()=>saveL(null);
+$('#eSave').onclick=()=>{const n=$('#eNote').value.trim();if(!n){$('#lMsg').className='msg e';$('#lMsg').textContent='Scrie motivul excepției.';$('#eNote').focus();return}saveL({crit:$('#eCrit').value,note:n,at:new Date().toLocaleDateString('ro-RO')})};
+$('#eNote').oninput=()=>{if($('#lMsg').textContent==='Scrie motivul excepției.')$('#lMsg').textContent=''};
+$('#lFind').onclick=findFree;$('#lReset').onclick=()=>newLeave('','',0);
+$('#lDel').onclick=async()=>{const b=$('#lDel');if(b.textContent!=='Confirmă ștergerea'){b.textContent='Confirmă ștergerea';return}const id=editL;try{await rmLeave(id);newLeave('','',0);$('#lMsg').className='msg o';$('#lMsg').textContent='Concediul a fost șters.'}catch(e){}};
+$('#pList').onclick=e=>{const b=e.target.closest('[data-pid]');if(b)editPerson(b.dataset.pid)};
+$('#pSave').onclick=async()=>{const d=readP();if(!d.name){$('#pMsg').className='msg e';$('#pMsg').textContent='Scrie numele.';$('#pName').focus();return}
+if(people().some(p=>p.id!==editP&&p.name.toLowerCase()===d.name.toLowerCase())){$('#pMsg').className='msg e';$('#pMsg').textContent='Există deja cineva cu acest nume.';return}
+const P={...(editP?S.people[editP]:{}),...d,id:editP||uid()};try{await putPerson(P);$('#pMsg').className='msg o';$('#pMsg').textContent=`${P.name} ${editP?'actualizat':'adăugat'}.`;if(!editP){const k=$('#pMsg').textContent;newP();$('#pMsg').className='msg o';$('#pMsg').textContent=k;$('#pName').focus()}}catch(e){$('#pMsg').className='msg e';$('#pMsg').textContent='Nu s-a putut salva.'}};
+$('#pName').oninput=()=>{$('#pMsg').textContent=''};
+$('#pReset').onclick=newP;
+$('#pDel').onclick=async()=>{const b=$('#pDel'),n=Object.values(S.leaves).filter(o=>o.pid===editP).length;if(b.textContent!=='Confirmă ștergerea'){b.textContent='Confirmă ștergerea';$('#pMsg').className='msg e';$('#pMsg').textContent=n?`Se șterg și cele ${n} concedii ale persoanei.`:'';return}try{await rmPerson(editP);newP();$('#pMsg').className='msg o';$('#pMsg').textContent='Persoana a fost ștearsă.'}catch(e){}};
+$('#bAdd').onclick=async()=>{const ns=[...new Set($('#bNames').value.split('\n').map(s=>s.trim().replace(/\s+/g,' ')).filter(Boolean))].filter(n=>!people().some(p=>p.name.toLowerCase()===n.toLowerCase()));
+if(!ns.length){$('#bMsg').className='msg e';$('#bMsg').textContent='Niciun nume nou de adăugat.';return}
+try{for(const n of ns)await putPerson({id:uid(),name:n,office:+$('#bOff').value,gender:$('#bGen').value,ent:+$('#bEnt').value,sb:false,st:false,teh:false,at:false,h1:false,h2:false});$('#bNames').value='';$('#bMsg').className='msg o';$('#bMsg').textContent=`Am adăugat ${ns.length} ${ns.length===1?'persoană':'persoane'}.`}catch(e){$('#bMsg').className='msg e';$('#bMsg').textContent='Nu s-au putut salva toți.'}};
+$('#limT').onchange=e=>{const i=e.target.closest('[data-lim]');if(!i)return;const v=parseInt(i.value,10);if(!(v>=0)){i.value=S.cfg.lim[i.dataset.lim];return}S.cfg.lim[i.dataset.lim]=v;putCfg()};
+$('#sumT').onchange=e=>{const i=e.target.closest('[data-sum]');if(!i||!/^\d{4}-\d\d-\d\d$/.test(i.value)||yr(i.value)!=+i.dataset.sum)return;S.cfg.summer[i.dataset.sum]=i.value;putCfg()};
+$('#holL').onchange=e=>{const i=e.target.closest('[data-hol]');if(!i)return;const d=i.dataset.hol;S.cfg.holOff=S.cfg.holOff.filter(x=>x!==d);if(!i.checked)S.cfg.holOff.push(d);putCfg()};
+$('#holL').onclick=e=>{const b=e.target.closest('[data-hrm]');if(!b)return;S.cfg.holAdd=S.cfg.holAdd.filter(h=>h.d!==b.dataset.hrm);putCfg()};
+$('#hAdd').onclick=()=>{const d=$('#hD').value;if(!/^\d{4}-\d\d-\d\d$/.test(d))return;S.cfg.holAdd=S.cfg.holAdd.filter(h=>h.d!==d).concat({d,n:$('#hN').value.trim()||'Zi liberă'});$('#hD').value='';$('#hN').value='';putCfg()};
+
+async function offer(name,data,mime,sel){const m=$(sel||'#xMsg'),blob=data instanceof Blob?data:new Blob([data],{type:mime||'text/plain'});m.className='msg';m.textContent='';
+if(!window.claude){try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);m.className='msg o';m.textContent=`Am salvat „${name}” în folderul de descărcări.`}catch(e){m.className='msg e';m.textContent='Nu s-a putut salva fișierul.'}return}
+try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:blob});m.className='msg o';m.textContent=`Am salvat „${name}”.`;return}}catch(e){if(e&&/declin|cancel|abort|denied/i.test(String(e.code||e.message)))return}
+if(typeof data==='string'){try{await navigator.clipboard.writeText(data);m.className='msg o';m.textContent='Nu pot descărca aici, așa că am copiat conținutul. Lipește-l într-un fișier '+name+'.';return}catch(e){}}
+m.className='msg e';m.textContent='Descărcarea nu e disponibilă aici. Deschide aplicația din claude.ai sau folosește versiunea offline.'}
+$('#xCsv').onclick=()=>{const rows=[['Nume','Birou','Gen','Statut','Început','Sfârșit','Zile C.O.','Tip','Solicitare','Excepție','Notă']];
+for(const o of leavesY(Y)){const P=S.people[o.pid];rows.push([P.name,'Birou '+(P.office==2?2:1),P.gender==='F'?'F':'M',[P.sb&&'SB',P.st&&'Șef tură',P.teh&&'Tehnic',P.at&&'Atestat'].filter(Boolean).join(', '),dmy(o.start),dmy(lend(o)),o.days,inSummer(o.start)?'Vară interval '+(slotOf(o.start)+1):'Normal',o.req?'Da':'',o.exc?o.exc.crit+' - '+o.exc.note:'',o.note||''])}
+offer(`Plan concedii ${Y}.csv`,'﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n'),'text/csv')};
+$('#xJson').onclick=()=>offer(`Concedii copie ${new Date().toLocaleDateString('ro-RO').replace(/\./g,'-')}.json`,JSON.stringify({v:1,people:S.people,leaves:S.leaves,cfg:S.cfg},null,1),'application/json');
+let IMP=null;
+$('#xImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j||typeof j.people!=='object'||typeof j.leaves!=='object')throw 0;IMP=j;$('#impTxt').textContent=`Fișier: ${Object.keys(j.people).length} oameni, ${Object.keys(j.leaves).length} concedii.`;$('#impBox').hidden=false}catch(x){$('#xMsg').className='msg e';$('#xMsg').textContent='Fișierul nu e o copie de rezervă validă.'}};
+$('#impGo').onclick=async()=>{if(!IMP)return;const m=$('#xMsg');try{const ol=Object.keys(S.leaves),op=Object.keys(S.people);
+const P={},L={};for(const[k,p]of Object.entries(IMP.people)){if(!p||typeof p.name!=='string')continue;const id=String(p.id||k).replace(/[^A-Za-z0-9_.~:@+-]/g,'');P[id]={id,name:p.name.slice(0,80),office:p.office==2?2:1,gender:p.gender==='F'?'F':'M',ent:p.ent==37?37:43,sb:!!p.sb,st:!!p.st,teh:!!p.teh,at:!!p.at,h1:!!p.h1,h2:!!p.h2}}
+for(const[k,o]of Object.entries(IMP.leaves)){if(!o||!/^\d{4}-\d\d-\d\d$/.test(o.start))continue;const id=String(o.id||k).replace(/[^A-Za-z0-9_.~:@+-]/g,'');const pid=String(o.pid).replace(/[^A-Za-z0-9_.~:@+-]/g,'');if(!P[pid])continue;L[id]={id,pid,start:o.start,days:Math.max(1,Math.min(60,parseInt(o.days,10)||1)),req:!!o.req,note:String(o.note||'').slice(0,300),exc:o.exc?{crit:String(o.exc.crit||''),note:String(o.exc.note||''),at:String(o.exc.at||'')}:null}}
+S.people=P;S.leaves=L;S.cfg=mergeCfg(IMP.cfg);resetCache();renderAll(true);
+if(MODE==='db'){for(const k of ol)if(!L[k])await w('leaves/'+k,null);for(const k of op)if(!P[k])await w('people/'+k,null);for(const p of Object.values(P))await w('people/'+p.id,p);for(const o of Object.values(L))await w('leaves/'+o.id,o);await w('cfg/main',JSON.parse(JSON.stringify(S.cfg)))}else saveLocal();
+$('#impBox').hidden=true;IMP=null;m.className='msg o';m.textContent='Datele au fost importate.'}catch(x){m.className='msg e';m.textContent='Importul nu s-a terminat. Încearcă din nou.'}};
+
+const REPCSS=`.rep{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:16px}
+.mc{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:14px}
+.mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.mh h3{font-size:20px;font-weight:800;margin:0}.mh span{font-size:13px;color:var(--mu)}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--ln);border-left:1px solid var(--ln)}
+.mg>b{font-size:11px;color:var(--mu);font-weight:700;text-align:center;padding:3px 0;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.dc{min-height:78px;padding:3px;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);display:flex;flex-direction:column;gap:2px}
+.dc.we{background:color-mix(in srgb,var(--ln) 30%,transparent)}.dc.ho{background:var(--hol)}.dc.bl{background:transparent}
+.dn{font-size:12px;font-weight:800;display:flex;gap:4px;align-items:baseline}.dn small{font-weight:500;font-size:9.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch{font-size:10.5px;line-height:1.25;padding:1px 4px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.ch.k1{background:var(--b1);color:var(--bg)}.ch.k2{background:var(--b2);color:#fff}
+.ch.ex{background-image:repeating-linear-gradient(45deg,transparent 0 3px,rgba(255,255,255,.35) 3px 6px)}
+.dc .more{font-size:10px;color:var(--mu)}
+.fl{font-size:11px;font-weight:800;text-align:center;margin-top:auto;border-radius:3px}
+.fl.ok{color:var(--ok)}.fl.fu{color:var(--wa);background:var(--wab)}.fl.er{color:#fff;background:var(--er)}
+.mp{list-style:none;margin:10px 0 0;padding:0;columns:2 220px;column-gap:18px}.mp li{font-size:12.5px;padding:2px 0;break-inside:avoid}.mp i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}.mp i.k1{background:var(--b1)}.mp i.k2{background:var(--b2)}
+.mp .x{color:var(--er);font-weight:700}`;
+{const st=document.createElement('style');st.textContent=REPCSS;document.head.appendChild(st)}
+const MONF=['Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'];
+function monthCal(y,m,maxChips){const n=new Date(Date.UTC(y,m,0)).getUTCDate(),a=iso(y,m,1),b=iso(y,m,n),cov=coverage(a,b),lim=S.cfg.lim;
+const ppl=new Set();let md=0;for(const[d,L]of Object.entries(cov)){L.forEach(o=>ppl.add(o.pid));if(!isHol(d))md+=L.length}
+let h=`<div class="mc"><div class="mh"><h3>${MONF[m-1]} ${y}</h3><span>${ppl.size} ${ppl.size===1?'om':'oameni'} în concediu · ${md} zile C.O.</span></div><div class="mg">${['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')}`;
+h+='<div class="dc bl"></div>'.repeat((dow(a)+6)%7);
+for(let i=1;i<=n;i++){const d=iso(y,m,i),L=(cov[d]||[]).slice().sort((p,q)=>S.people[p.pid].office-S.people[q.pid].office||S.people[p.pid].name.localeCompare(S.people[q.pid].name,'ro')),hn=holMap(y).get(d),mx=inSummer(d)?lim.sumTot:lim.offTot,f=mx-dayCnt(d,L);
+const sh=L.slice(0,maxChips||99);
+h+=`<div class="dc ${hn?'ho':dow(d)%6===0?'we':''}"><div class="dn">${i}${hn?`<small>${esc(hn)}</small>`:''}</div>${sh.map(o=>{const P=S.people[o.pid];return`<div class="ch k${P.office==2?2:1}${hn?' ex':''}" title="${esc(P.name)}">${esc(P.name)}${o.exc?' *':''}</div>`}).join('')}${L.length>sh.length?`<div class="more">+${L.length-sh.length}</div>`:''}${L.length?`<div class="fl ${f<0?'er':f===0?'fu':'ok'}">${f<0?'depășit '+(-f):f===0?'plin':'liber '+f}</div>`:''}</div>`}
+const tail=(7-((dow(a)+6)%7+n)%7)%7;h+='<div class="dc bl"></div>'.repeat(tail)+'</div>';
+const ps=Object.values(S.leaves).filter(o=>S.people[o.pid]&&o.start<=b&&lend(o)>=a).sort((p,q)=>p.start.localeCompare(q.start)||S.people[p.pid].name.localeCompare(S.people[q.pid].name,'ro'));
+h+=`<ul class="mp">${ps.map(o=>{const P=S.people[o.pid];return`<li><i class="k${P.office==2?2:1}"></i><b>${esc(P.name)}</b> ${dm(o.start)}–${dm(lend(o))} · ${o.days} zile${inSummer(o.start)?` · vară int. ${slotOf(o.start)+1}`:''}${o.exc?` <span class="x">excepție</span>`:''}</li>`}).join('')||'<li class="mu">Nimeni în concediu</li>'}</ul></div>`;return h}
+function renderReport(){if(!$('#v-raport').classList.contains('on')){$('#rep').dataset.stale='1';return}$('#rep').dataset.stale='';$('#repT').textContent=`Raport ${Y}`;$('#rep').innerHTML=people().length?MON.map((_,i)=>monthCal(Y,i+1)).join(''):'<div class="empty panel"><h3>Nu e nimic de raportat încă</h3><p class="mu">Adaugă oameni și programează concedii, iar calendarele apar aici.</p></div>'}
+function reportDoc(){const ps=people(),ls=leavesY(Y);const sumRows=slots(Y).map(s=>{const mem=Object.values(S.leaves).filter(o=>S.people[o.pid]&&inSummer(o.start)&&yr(o.start)===Y&&slotOf(o.start)===s.i).map(o=>S.people[o.pid]);return`<tr><td><b>Interval ${s.i+1}</b></td><td>${dm(s.start)}–${dm(s.end)}</td><td>${mem.length}/${S.cfg.lim.sumTot}</td><td>${mem.map(p=>`<span class="tg k${p.office==2?2:1}">${esc(p.name)}</span>`).join(' ')}</td></tr>`}).join('');
+return`<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Raport concedii ${Y}</title><style>
+:root{--bg:#fff;--pn:#fff;--ink:#141210;--mu:#5f5951;--ln:#d3cec6;--b1:#141210;--b2:#c8371e;--hol:#f1e3c6;--ok:#2d6a38;--wa:#8f5b00;--wab:#f6e8cc;--er:#b3261e}
+*{box-sizing:border-box}body{margin:0;padding:24px;font:14px/1.45 "Schibsted Grotesk",Segoe UI,system-ui,sans-serif;color:var(--ink);background:#f3f1ed;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{font-size:34px;margin:0 0 4px}.sub{color:var(--mu);margin:0 0 18px}.note{background:#141210;color:#fff;padding:10px 14px;border-radius:6px;margin-bottom:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin-bottom:22px}td,th{border:1px solid var(--ln);padding:6px 8px;text-align:left;vertical-align:top;font-size:13px}th{background:#141210;color:#fff}
+.tg{display:inline-block;padding:1px 6px;border-radius:3px;color:#fff;font-size:12px;margin:1px}.tg.k1{background:var(--b1)}.tg.k2{background:var(--b2)}
+${REPCSS}.rep{grid-template-columns:repeat(auto-fill,minmax(520px,1fr))}
+@page{size:A4 landscape;margin:10mm}@media print{body{background:#fff;padding:0}.note{display:none}.mc{break-inside:avoid;break-before:page;border:0;padding:0}.mc:first-child{break-before:auto}.rep{display:block}.dc{min-height:88px}h2{break-before:page}}
+</style></head><body><div class="note">Pentru printare apasă Ctrl+P și alege orientarea Landscape. Fiecare lună apare pe pagina ei.</div>
+<h1>Plan concedii de odihnă ${Y}</h1><p class="sub">${ps.length} oameni · ${ls.length} perioade · ${ls.reduce((s,o)=>s+(+o.days||0),0)} zile C.O. · generat pe ${new Date().toLocaleDateString('ro-RO')}</p>
+<h2>Vara ${Y}</h2><table><tr><th>Interval</th><th>Perioada</th><th>Ocupat</th><th>Oameni</th></tr>${sumRows}</table>
+<h2>Calendare lunare</h2><div class="rep">${MON.map((_,i)=>monthCal(Y,i+1)).join('')}</div></body></html>`}
+
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return(~c)>>>0};
+function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+for(const f of files){const nm=enc.encode(f.name),d=enc.encode(f.str),c=crc32(d);
+const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+parts.push(new Uint8Array(h.buffer),nm,d);
+const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x0800,true);e.setUint16(14,0x21,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(28,nm.length,true);e.setUint32(42,off,true);
+cen.push(new Uint8Array(e.buffer),nm);off+=30+nm.length+d.length}
+const cs=cen.reduce((s,a)=>s+a.length,0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
+return new Blob([...parts,...cen,new Uint8Array(z.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const xe=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+const colL=i=>{let s='';i++;while(i>0){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26)}return s};
+const X={hd:1,n:2,b:3,ti:4,k1:5,k2:6,ho:7,we:8,ok:9,fu:10,er:11,e1:12,e2:13,hh:14,hw:15,hn:16,sub:17,t1:18,t2:19,c:20};
+const STY=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="6"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><sz val="9"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="16"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF5F5951"/><name val="Calibri"/></font></fonts>
+<fills count="13"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${['141210','1F1D1B','C8371E','F1E3C6','EEEBE6','E2EEE1','F6E8CC','F3C9C1','6B655E','E59A86','F4F2EE'].map(c=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`).join('')}</fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${['left','right','top','bottom'].map(k=>`<${k} style="thin"><color rgb="FFD3CEC6"/></${k}>`).join('')}<diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="21"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+${[[2,2,1],[0,0,1,0],[1,0,1,0],[4,0,0,0],[3,3,1],[3,4,1],[0,5,1],[0,6,1],[1,7,1],[1,8,1],[1,9,1],[3,10,1],[3,11,1],[1,5,1],[1,6,1],[1,12,1],[5,0,0,0],[2,3,1],[2,4,1],[0,0,1]].map(([f,fi,b,ce=1])=>`<xf numFmtId="0" fontId="${f}" fillId="${fi}" borderId="${b}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"${ce?' horizontal="center"':''} wrapText="${ce||f===4||f===5?0:1}"/></xf>`).join('')}</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+function sheetXml(rows,{cols=[],freeze=null,merges=[],heights={}}={}){
+const cx=cols.length?`<cols>${cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>`:'';
+const sv=freeze?`<sheetViews><sheetView workbookViewId="0" zoomScale="90"><pane xSplit="${freeze[1]}" ySplit="${freeze[0]}" topLeftCell="${colL(freeze[1])}${freeze[0]+1}" activePane="bottomRight" state="frozen"/></sheetView></sheetViews>`:'<sheetViews><sheetView workbookViewId="0"/></sheetViews>';
+const rx=rows.map((r,i)=>`<row r="${i+1}"${heights[i]?` ht="${heights[i]}" customHeight="1"`:''}>${r.map((c,j)=>{if(c==null)return'';const o=typeof c==='object'?c:{v:c},ref=colL(j)+(i+1),s=o.s?` s="${o.s}"`:'';if(o.v===''||o.v==null)return`<c r="${ref}"${s}/>`;return typeof o.v==='number'?`<c r="${ref}"${s}><v>${o.v}</v></c>`:`<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xe(o.v)}</t></is></c>`}).join('')}</row>`).join('');
+return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>${sv}<sheetFormatPr defaultRowHeight="15"/>${cx}<sheetData>${rx}</sheetData>${merges.length?`<mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`}
+function buildXlsx(){const ps=people(),ls=leavesY(Y),lim=S.cfg.lim,sh=[];
+const bt=P=>({v:'B'+(P.office==2?2:1),s:P.office==2?X.t2:X.t1});const stat=P=>[P.sb&&'SB',P.st&&'Șef tură',P.teh&&'Tehnic',P.at&&'Atestat'].filter(Boolean).join(', ');
+let r=[[{v:`Concedii de odihnă ${Y}`,s:X.ti}],[{v:`${ps.length} oameni · ${ls.length} perioade · generat ${new Date().toLocaleDateString('ro-RO')}`,s:X.sub}],[],['Nume','Birou','Gen','Statut','Început','Sfârșit','Zile C.O.','Tip','Solicitare','Excepție','Notă'].map(v=>({v,s:X.hd}))];
+for(const o of ls){const P=S.people[o.pid];r.push([{v:P.name,s:X.b},bt(P),{v:P.gender==='F'?'F':'M',s:X.c},{v:stat(P),s:X.n},{v:dmy(o.start),s:X.c},{v:dmy(lend(o)),s:X.c},{v:+o.days,s:X.c},{v:inSummer(o.start)?'Vară, interval '+(slotOf(o.start)+1):'În afara verii',s:X.n},{v:o.req?'Da':'',s:X.c},{v:o.exc?o.exc.crit+' – '+(o.exc.note||''):'',s:o.exc?X.fu:X.n},{v:o.note||'',s:X.n}])}
+sh.push({name:'Concedii',xml:sheetXml(r,{cols:[24,7,6,20,12,12,9,18,10,30,30],freeze:[4,1],heights:{0:26}})});
+r=[[{v:`Oameni și zile C.O. ${Y}`,s:X.ti}],[],['Nume','Birou','Gen','Statut','Drept','Folosite','Rămase','Perioade'].map(v=>({v,s:X.hd}))];
+for(const P of ps){const my=ls.filter(o=>o.pid===P.id),u=my.reduce((s,o)=>s+(+o.days||0),0);r.push([{v:P.name,s:X.b},bt(P),{v:P.gender==='F'?'F':'M',s:X.c},{v:stat(P),s:X.n},{v:+P.ent,s:X.c},{v:u,s:X.c},{v:P.ent-u,s:P.ent-u<0?X.er:P.ent-u===0?X.ok:X.c},{v:my.length,s:my.length>lim.per?X.er:my.length>lim.perWarn?X.fu:X.c}])}
+sh.push({name:'Oameni',xml:sheetXml(r,{cols:[24,7,6,22,8,9,8,9],freeze:[3,1],heights:{0:26}})});
+r=[[{v:`Vara ${Y}: ${dmy(sStart(Y))} – ${dmy(sEnd(Y))}`,s:X.ti}],[],['Interval','Perioada','Ocupat','B1','B2','Oameni'].map(v=>({v,s:X.hd}))];
+for(const s of slots(Y)){const mem=Object.values(S.leaves).filter(o=>S.people[o.pid]&&inSummer(o.start)&&yr(o.start)===Y&&slotOf(o.start)===s.i).map(o=>S.people[o.pid]),b1=mem.filter(p=>p.office!=2).length;
+r.push([{v:'Interval '+(s.i+1),s:X.b},{v:dm(s.start)+' – '+dm(s.end),s:X.c},{v:`${mem.length}/${lim.sumTot}`,s:mem.length>lim.sumTot?X.er:mem.length===lim.sumTot?X.fu:X.ok},{v:b1,s:b1>lim.sumBir?X.er:X.c},{v:mem.length-b1,s:mem.length-b1>lim.sumBir?X.er:X.c},{v:mem.map(p=>p.name).join(', '),s:X.n}])}
+sh.push({name:'Vara',xml:sheetXml(r,{cols:[12,16,9,6,6,90],heights:{0:26}})});
+for(let m=1;m<=12;m++){const n=new Date(Date.UTC(Y,m,0)).getUTCDate(),days=[...Array(n)].map((_,i)=>iso(Y,m,i+1)),cov=coverage(days[0],days[n-1]);
+r=[[{v:`${MONF[m-1]} ${Y}`,s:X.ti}],[{v:'Negru = Birou 1 · Roșu = Birou 2 · CO = zi de concediu · SL = sărbătoare legală în concediu (nu se scade) · galben = sărbătoare · gri = weekend',s:X.sub}],
+[{v:'Nume',s:X.hd},{v:'Birou',s:X.hd},...days.map(d=>({v:`${+d.slice(8)} ${WD[dow(d)]}`,s:isHol(d)?X.hh:dow(d)%6===0?X.hw:X.hn}))],
+[{v:'Locuri libere',s:X.b},{v:'',s:X.n},...days.map(d=>{const c=dayCnt(d,cov[d]||[]),f=(inSummer(d)?lim.sumTot:lim.offTot)-c;return{v:f,s:f<0?X.er:f===0?X.fu:X.ok}})]];
+for(const P of ps)r.push([{v:P.name,s:X.b},bt(P),...days.map(d=>{const o=(cov[d]||[]).find(x=>x.pid===P.id),h=isHol(d);if(o)return{v:h?'SL':'CO',s:h?(P.office==2?X.e2:X.e1):(P.office==2?X.k2:X.k1)};return{v:'',s:h?X.ho:dow(d)%6===0?X.we:X.n}})]);
+sh.push({name:MON[m-1]+' '+Y,xml:sheetXml(r,{cols:[24,7,...days.map(()=>4.6)],freeze:[4,2],heights:{0:26,2:30}})})}
+const files=[{name:'[Content_Types].xml',str:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sh.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
+{name:'_rels/.rels',str:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+{name:'xl/workbook.xml',str:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${sh.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`},
+{name:'xl/_rels/workbook.xml.rels',str:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sh.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sh.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+{name:'xl/styles.xml',str:STY},...sh.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,str:s.xml}))];
+return zip(files)}
+const OFFLINE=!window.claude;
+if(OFFLINE)$('#rPrint').hidden=false;
+$('#rPrint').onclick=()=>{try{window.print()}catch(e){}};
+$('#rXlsx').onclick=()=>offer(`Plan concedii ${Y}.xlsx`,buildXlsx(),null,'#rMsg');
+$('#rHtml').onclick=()=>offer(`Raport concedii ${Y}.html`,reportDoc(),'text/html','#rMsg');
+
+function setReady(){if(ready)return;ready=true;statusOk();renderAll(true)}
+{const n=document.getElementById('nojs');if(n)n.remove()}
+show();renderAll(true);
+(async()=>{let d=null;try{if(window.claude&&window.claude.use)d=await Promise.race([window.claude.use('db'),new Promise(r=>setTimeout(()=>r(null),20000))])}catch(e){d=null}
+if(!d){MODE='local';loadLocal();resetCache();setReady();return}
+db=d;MODE='db';const got={p:0,l:0,c:0};let fresh=false;const T=setTimeout(()=>{if(!fresh)setStatus('Datele nu se pot încărca încă…')},10000);
+const done=(snap)=>{if(snap&&snap.metadata&&!snap.metadata.fromCache)fresh=true;if(got.p&&got.l&&got.c){if(fresh){clearTimeout(T);setReady()}}resetCache();renderAll()};
+const fail=e=>{clearTimeout(T);setStatus('Datele nu sunt disponibile');};
+db.collection('people').onSnapshot(s=>{const o={};s.docs.forEach(x=>{const v=x.data();if(v&&typeof v.name==='string')o[x.id]={...v,id:x.id}});S.people=o;got.p=1;done(s)},fail);
+db.collection('leaves').onSnapshot(s=>{const o={};s.docs.forEach(x=>{const v=x.data();if(v&&/^\d{4}-\d\d-\d\d$/.test(v.start))o[x.id]={...v,id:x.id}});S.leaves=o;got.l=1;done(s)},fail);
+db.doc('cfg/main').onSnapshot(s=>{S.cfg=mergeCfg(s.exists?s.data():null);got.c=1;done(s)},fail);
+try{const u=await window.claude.use('user');if(u&&u.can){const c=await u.can('data.write');if(c===false){ro=true;setStatus('Doar citire')}}}catch(e){}
+})();
+(async()=>{try{const d=window.claude&&await window.claude.use('desktop');if(!d||!d.install)return;const st=await d.install.state();const b=$('#inst');if(st==='available'){b.hidden=false;b.onclick=()=>d.install.request().catch(()=>{})}else if(st==='installed'&&d.install.open){b.hidden=false;b.textContent='Deschide aplicația';b.onclick=()=>d.install.open()}}catch(e){}})();
+}
+</script>
+<script>if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<script>if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
