@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Planificator concedii</title>
+<title>Planificare C.O.</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141210">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -55,9 +55,9 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px
 </style>
 <header class="top"><div class="wrap">
 <div><h1>Concedii de odihnă</h1><p>Planificare C.O. pe două birouri, cu regulile verificate la fiecare programare</p></div>
-<div class="hctl"><label class="sr" style="color:inherit">An <select id="year" aria-label="Anul planificării"></select></label><span id="status" class="pill">Se încarcă…</span><button id="inst" hidden>Instalează aplicația</button></div>
+<div class="hctl"><label class="sr" style="color:inherit">An <select id="year" aria-label="Anul planificării"></select></label><span id="status" class="pill">Se încarcă…</span><span id="who" class="pill"></span><button id="logout">Ieșire</button></div>
 </div></header>
-<nav class="tabs scroll"><div class="in"><a href="#plan">Plan lunar</a><a href="#vara">Vara</a><a href="#concedii">Programează</a><a href="#oameni">Oameni</a><a href="#raport">Raport</a><a href="#reguli">Reguli</a></div></nav>
+<nav class="tabs scroll"><div class="in"><a href="#plan">Plan lunar</a><a href="#vara">Vara</a><a href="#concedii">Programează</a><a href="#oameni">Oameni</a><a href="#raport">Raport</a><a href="#istoric">Istoric</a><a href="#reguli">Reguli</a></div></nav>
 
 <style>
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
@@ -76,8 +76,14 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px
 .g td.fr{font-weight:800;font-size:13px}.fr.ok{color:var(--ok);background:var(--okb)}.fr.fu{color:var(--wa);background:var(--wab)}.fr.er{color:var(--er);background:var(--erb)}
 .empty{padding:28px;text-align:center}
 </style>
+<style>
+.auth{display:none;min-height:70vh;place-items:center;padding:32px 0}.ab{width:min(100%,440px);display:grid;gap:12px}
+body.locked .auth{display:grid}body.locked .tabs,body.locked main>.view,body.locked #nojs,body.locked .hctl{display:none!important}
+body[data-role=viewer] .ed{display:none!important}body:not([data-role=admin]) .adm{display:none!important}
+</style>
 <main class="wrap">
-<div id="nojs" class="panel" style="margin:24px 0"><h2>Aplicația nu rulează în această previzualizare</h2><p>Previzualizarea în care ai deschis fișierul nu rulează programe, așa că aplicația nu poate porni aici. Deschide pagina în Chrome sau Safari.</p></div>
+<div id="auth" class="auth"></div>
+<div id="nojs" class="panel" style="margin:24px 0"><h2>Aplicația nu rulează în această previzualizare</h2><p>Previzualizarea în care ai deschis fișierul nu rulează programe, așa că aplicația nu poate porni aici. Deschide pagina în Safari sau Chrome.</p></div>
 <section class="view" id="v-plan">
 <div class="stats" id="stats"></div>
 <div class="months scroll" id="months"></div>
@@ -133,8 +139,8 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px
 <label class="chk"><input type="checkbox" id="lReq"> Solicitare importantă</label>
 <label>Notă<input id="lNote" placeholder="Nuntă, examen, plecare în străinătate"></label>
 <ul class="cl" id="lChk"></ul>
-<div class="btns"><button class="pri" id="lSave">Programează</button><button id="lFind">Caută primul loc liber</button><button id="lReset">Golește</button><button class="dang" id="lDel" hidden>Șterge concediul</button></div>
-<div class="excb" id="exc" hidden>
+<div class="btns ed"><button class="pri" id="lSave">Programează</button><button id="lFind">Caută primul loc liber</button><button id="lReset">Golește</button><button class="dang" id="lDel" hidden>Șterge concediul</button></div>
+<div class="excb ed" id="exc" hidden>
 <div><b>Regulile nu permit această programare.</b><div class="mu sm">Conform NOTĂ-ei, șefii ierarhici pot decide altfel. Alege criteriul și scrie motivul, iar programarea rămâne marcată ca excepție.</div></div>
 <label>Criteriu<select id="eCrit"><option>Interesul serviciului</option><option>Concediul de odihnă efectuat în anii anteriori</option><option>Rezultatele profesionale</option><option>Problemele personale</option><option>Alte aspecte</option></select></label>
 <label>Motiv<input id="eNote" placeholder="Aprobat de șeful ierarhic"></label>
@@ -152,7 +158,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px
 <section class="view" id="v-oameni">
 <div class="lay">
 <div>
-<div class="panel">
+<div class="panel ed">
 <h2 id="pfT">Adaugă o persoană</h2>
 <div class="two" style="margin-top:14px">
 <label>Nume<input id="pName" autocomplete="off"></label>
@@ -171,7 +177,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px
 <div class="btns"><button class="pri" id="pSave">Salvează</button><button id="pReset">Golește</button><button class="dang" id="pDel" hidden>Șterge persoana</button></div>
 <p class="msg" id="pMsg"></p>
 </div>
-<details class="panel" style="margin-top:12px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Adaugă mai mulți deodată</summary>
+<details class="panel ed" style="margin-top:12px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Adaugă mai mulți deodată</summary>
 <p class="mu sm">Câte un nume pe linie. Toți primesc biroul, genul și dreptul alese mai jos. Statutul îl bifezi apoi pentru fiecare.</p>
 <label>Nume<textarea id="bNames" rows="6"></textarea></label>
 <div class="two" style="margin-top:10px"><label>Birou<select id="bOff"><option value="1">Birou 1</option><option value="2">Birou 2</option></select></label><label>Gen<select id="bGen"><option value="M">Bărbat</option><option value="F">Femeie</option></select></label><label>Drept C.O.<select id="bEnt"><option value="43">38+5 (43 zile)</option><option value="37">32+5 (37 zile)</option></select></label></div>
@@ -198,6 +204,14 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px
 <p class="msg" id="rMsg"></p>
 <div id="rep" class="rep"></div>
 </section>
+<section class="view" id="v-istoric">
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:10px"><div><h2 id="hT">Istoric modificări</h2><p class="mu sm" style="margin:6px 0 0">Fiecare adăugare, modificare și ștergere, cu cine a făcut-o și când. Istoricul nu poate fi șters din aplicație.</p></div>
+<div class="btns" style="margin:0"><button id="hCsv">Exportă istoricul</button></div></div>
+<div class="two" style="margin-bottom:10px"><label>Utilizator<select id="hU"></select></label><label>Caută<input id="hQ" placeholder="Nume, acțiune, dată"></label></div>
+<p class="msg" id="hMsg"></p>
+<div class="panel" style="padding:4px 12px"><table class="stack" id="hList"></table></div>
+<div class="btns"><button id="hMore" hidden>Arată mai multe</button></div>
+</section>
 <section class="view" id="v-reguli">
 <div class="lay">
 <div class="rg">
@@ -206,9 +220,20 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px
 </div>
 <div class="rg">
 <div class="panel"><h2 id="holTT">Sărbători legale</h2><p class="mu sm">Calculate automat după Codul muncii, art. 139, inclusiv Paștele și Rusaliile ortodoxe. Poți dezactiva o zi sau adăuga una nouă, de exemplu o zi liberă stabilită prin hotărâre.</p><ul class="hl" id="holL"></ul>
-<div class="two" style="margin-top:10px"><label>Dată<input type="date" id="hD"></label><label>Denumire<input id="hN" placeholder="Zi liberă prin HG"></label></div><div class="btns"><button id="hAdd">Adaugă ziua</button></div></div>
+<div class="two adm" style="margin-top:10px"><label>Dată<input type="date" id="hD"></label><label>Denumire<input id="hN" placeholder="Zi liberă prin HG"></label></div><div class="btns adm"><button id="hAdd">Adaugă ziua</button></div></div>
+<div class="panel"><h2>Contul meu</h2><p class="mu sm">Schimbă-ți parola.</p>
+<div class="two"><label>Parola actuală<input type="password" id="mO" autocomplete="current-password"></label><label>Parola nouă<input type="password" id="mP" autocomplete="new-password"></label><label>Confirmă parola nouă<input type="password" id="mP2" autocomplete="new-password"></label></div>
+<div class="btns"><button id="mGo">Schimbă parola</button></div><p class="msg" id="mMsg"></p></div>
+<div class="panel adm"><h2>Utilizatori</h2><p class="mu sm">Administrator: are acces la tot, inclusiv la reguli, utilizatori și import. Editor: programează concedii și modifică lista de oameni. Doar citire: vede tot și poate exporta, dar nu poate modifica nimic.</p>
+<table class="stack" id="uList"></table>
+<h3 style="margin-top:16px">Adaugă utilizator</h3>
+<div class="two" style="margin-top:8px"><label>Nume afișat<input id="nN"></label><label>Utilizator<input id="nU" autocapitalize="none"></label><label>Rol<select id="nR"><option value="editor">Editor</option><option value="viewer">Doar citire</option><option value="admin">Administrator</option></select></label><label>Parolă<input id="nP" type="password" autocomplete="new-password"></label></div>
+<div class="btns"><button class="pri" id="nGo">Adaugă utilizatorul</button></div>
+<h3 style="margin-top:16px">Resetează parola</h3>
+<div class="two" style="margin-top:8px"><label>Utilizator<select id="rU"></select></label><label>Parola nouă<input id="rP" type="password" autocomplete="new-password"></label></div>
+<div class="btns"><button id="rGo">Setează parola</button></div><p class="msg" id="uMsg"></p></div>
 <div class="panel"><h2>Salvare și export</h2><p class="mu sm" id="saveInfo"></p>
-<div class="btns"><button id="xCsv">Exportă planul (Excel CSV)</button><button id="xJson">Copie de rezervă</button><label style="display:inline-grid"><span class="sr" style="position:absolute;left:-9999px">Importă</span><input type="file" id="xImp" accept=".json,application/json" style="min-height:44px"></label></div>
+<div class="btns"><button id="xCsv">Exportă planul (Excel CSV)</button><button id="xJson">Copie de rezervă</button><label class="adm" style="display:inline-grid"><span class="sr" style="position:absolute;left:-9999px">Importă</span><input type="file" id="xImp" accept=".json,application/json" style="min-height:44px"></label></div>
 <div id="impBox" class="btns" hidden><span id="impTxt" class="sm"></span><button class="acc" id="impGo">Înlocuiește tot cu fișierul</button></div>
 <p class="msg" id="xMsg"></p></div>
 </div>
@@ -307,24 +332,100 @@ const MON=['Ian','Feb','Mar','Apr','Mai','Iun','Iul','Aug','Sep','Oct','Noi','De
 const MONL=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
 const WD=['D','L','M','M','J','V','S'];
 let Y=2027,M=1,db=null,MODE='loading',ready=false,editL=null,editP=null,ro=false;
+const SHK=[],SHH=[];{let p=0;for(let c=2;p<64;c++){let ok=1;for(let i=2;i*i<=c;i++)if(c%i===0){ok=0;break}if(ok){if(p<8)SHH[p]=(Math.pow(c,.5)*4294967296)|0;SHK[p++]=(Math.pow(c,1/3)*4294967296)|0}}}
+function sha256(s){const r=(v,a)=>(v>>>a)|(v<<(32-a)),b=new TextEncoder().encode(s),l=b.length,n=((l+8)>>6)+1<<4,m=new Array(n).fill(0);
+for(let i=0;i<l;i++)m[i>>2]|=b[i]<<((3-i%4)*8);m[l>>2]|=0x80<<((3-l%4)*8);m[n-1]=l*8;let h=SHH.slice();
+for(let j=0;j<n;j+=16){const W=m.slice(j,j+16);let[a,bb,c,d,e,f,g,hh]=h;for(let i=0;i<64;i++){if(i>=16){const x=W[i-15],y=W[i-2];W[i]=(W[i-16]+(r(x,7)^r(x,18)^(x>>>3))+W[i-7]+(r(y,17)^r(y,19)^(y>>>10)))|0}
+const t1=(hh+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+SHK[i]+W[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&bb)^(a&c)^(bb&c)))|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+h=[a,bb,c,d,e,f,g,hh].map((x,i)=>(x+h[i])|0)}return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+const hashPw=(pw,salt)=>{let h=salt+'|'+pw;for(let i=0;i<4000;i++)h=sha256(h+salt);return h};
+const ROLES={admin:'Administrator',editor:'Editor',viewer:'Doar citire'};
+const AK='co-auth-v1',LGK='co-log-v1',SK='co-sess';
+let USERS={},LOG=[],ME=null,fails=0,lockUntil=0,lastAct=Date.now();
+function loadAuth(){try{USERS=JSON.parse(localStorage.getItem(AK)||'{}')||{}}catch(e){USERS={}}try{LOG=JSON.parse(localStorage.getItem(LGK)||'[]')||[]}catch(e){LOG=[]}if(!Array.isArray(LOG))LOG=[]}
+function saveAuth(){try{localStorage.setItem(AK,JSON.stringify(USERS))}catch(e){}}
+function saveLog(){if(LOG.length>8000)LOG=LOG.slice(-8000);try{localStorage.setItem(LGK,JSON.stringify(LOG))}catch(e){}}
+function log(a,d,who){const U=who||ME;LOG.push({t:new Date().toISOString(),u:U?U.u:'-',n:U?U.name:'-',a,d:d||''});saveLog();if($('#v-istoric').classList.contains('on'))renderLog()}
+const canEdit=()=>ME&&ME.role!=='viewer',isAdm=()=>ME&&ME.role==='admin';
+const actAdmins=()=>Object.values(USERS).filter(u=>u.role==='admin'&&u.active!==false);
+const uname=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,'.');
+function mkUser(name,u,role,pw){const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);return{u,name:name.slice(0,60),role,salt,hash:hashPw(pw,salt),active:true,created:new Date().toISOString()}}
+function renderAuth(m){const set=!Object.keys(USERS).length;
+$('#auth').innerHTML=set?`<div class="panel ab"><h2>Creează contul de administrator</h2><p class="mu sm">Prima pornire. Administratorul poate adăuga apoi alți utilizatori, poate schimba regulile și vede tot istoricul.</p>
+<label>Nume afișat<input id="aN" autocomplete="name"></label><label>Utilizator<input id="aU" autocomplete="username" autocapitalize="none"></label><label>Parolă (minim 6 caractere)<input id="aP" type="password" autocomplete="new-password"></label><label>Confirmă parola<input id="aP2" type="password" autocomplete="new-password"></label>
+<div class="btns"><button class="pri" id="aGo">Creează contul</button></div><p class="msg e" id="aM"></p></div>`
+:`<form class="panel ab" id="aF"><h2>Autentificare</h2><p class="mu sm">Planificare C.O. Intră cu utilizatorul și parola ta.</p>
+<label>Utilizator<input id="aU" autocomplete="username" autocapitalize="none"></label><label>Parolă<input id="aP" type="password" autocomplete="current-password"></label>
+<div class="btns"><button class="pri" id="aGo" type="submit">Intră</button></div><p class="msg e" id="aM"></p><p class="mu sm">Ai uitat parola? Cere administratorului să ți-o reseteze din Reguli → Utilizatori.</p></form>`;
+if(m)$('#aM').textContent=m;
+if(set)$('#aGo').onclick=()=>{const n=$('#aN').value.trim(),u=uname($('#aU').value),p=$('#aP').value;
+if(!n||!u)return void($('#aM').textContent='Completează numele și utilizatorul.');if(p.length<6)return void($('#aM').textContent='Parola trebuie să aibă minim 6 caractere.');if(p!==$('#aP2').value)return void($('#aM').textContent='Parolele nu coincid.');
+USERS[u]=mkUser(n,u,'admin',p);saveAuth();enter(USERS[u]);log('Cont creat','Administrator: '+n+' ('+u+')')};
+else $('#aF').onsubmit=e=>{e.preventDefault();const u=uname($('#aU').value),p=$('#aP').value,U=USERS[u];
+if(Date.now()<lockUntil)return void($('#aM').textContent=`Prea multe încercări. Mai așteaptă ${Math.ceil((lockUntil-Date.now())/1000)} secunde.`);
+if(!U||U.active===false||hashPw(p,U.salt)!==U.hash){fails++;log('Autentificare eșuată','Utilizator încercat: '+(u||'(gol)'),{u:u||'-',name:'—'});if(fails>=5){lockUntil=Date.now()+30000;fails=0}$('#aM').textContent=U&&U.active===false?'Contul e dezactivat.':'Utilizator sau parolă greșită.';$('#aP').value='';return}
+fails=0;enter(U);log('Autentificare','')};
+setTimeout(()=>{const f=$('#aN')||$('#aU');if(f)f.focus()},50)}
+function enter(U){ME=U;try{sessionStorage.setItem(SK,JSON.stringify({u:U.u,t:Date.now()}))}catch(e){}lastAct=Date.now();document.body.classList.remove('locked');document.body.dataset.role=U.role;
+$('#who').textContent=`${U.name} · ${ROLES[U.role]}`;ro=U.role==='viewer';renderAll(true);renderUsers();show()}
+function logout(why){if(ME)log(why||'Ieșire','');ME=null;try{sessionStorage.removeItem(SK)}catch(e){}document.body.classList.add('locked');document.body.dataset.role='';newLeave&&($('#lPid').value='');renderAuth(why&&why!=='Ieșire'?'Sesiunea s-a închis după 30 de minute fără activitate.':'')}
+function startAuth(){loadAuth();let s=null;try{s=JSON.parse(sessionStorage.getItem(SK)||'null')}catch(e){}
+const U=s&&USERS[s.u];if(U&&U.active!==false&&Date.now()-s.t<12*3600e3)enter(U);else{document.body.classList.add('locked');renderAuth()}}
+['click','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true}));
+setInterval(()=>{if(ME&&Date.now()-lastAct>30*60e3)logout('Ieșire automată (inactivitate)')},30000);
+$('#logout').onclick=()=>logout('Ieșire');
+const fmtT=t=>{const d=new Date(t);return d.toLocaleDateString('ro-RO')+' '+d.toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'})};
+let logN=300;
+function logRows(){const fu=$('#hU').value,q=$('#hQ').value.trim().toLowerCase();return LOG.slice().reverse().filter(e=>(!fu||e.u===fu)&&(!q||(e.a+' '+e.d+' '+e.n).toLowerCase().includes(q)))}
+function renderLog(){const us=[...new Map(LOG.map(e=>[e.u,e.n])).entries()].filter(([u])=>u&&u!=='-'),v=$('#hU').value;
+$('#hU').innerHTML='<option value="">Toți utilizatorii</option>'+us.map(([u,n])=>`<option value="${esc(u)}">${esc(n)} (${esc(u)})</option>`).join('');$('#hU').value=v;
+const R=logRows();$('#hT').textContent=`Istoric modificări (${R.length})`;
+$('#hList').innerHTML='<thead><tr><th>Data și ora</th><th>Utilizator</th><th>Acțiune</th><th>Detalii</th></tr></thead><tbody>'+(R.slice(0,logN).map(e=>`<tr><td style="white-space:nowrap">${esc(fmtT(e.t))}</td><td>${esc(e.n)}<div class="mu sm">${esc(e.u)}</div></td><td><span class="tag ${/Șters|eșuată/.test(e.a)?'r':/Modificat|Reguli|Import|Rol|Parol/.test(e.a)?'x':''}">${esc(e.a)}</span></td><td class="sm">${esc(e.d)}</td></tr>`).join('')||'<tr><td colspan="4" class="mu">Nicio înregistrare.</td></tr>')+'</tbody>';
+$('#hMore').hidden=R.length<=logN}
+$('#hU').onchange=()=>{logN=300;renderLog()};$('#hQ').oninput=()=>{logN=300;renderLog()};$('#hMore').onclick=()=>{logN+=500;renderLog()};
+$('#hCsv').onclick=()=>{const R=logRows();offer(`Istoric modificari ${new Date().toLocaleDateString('ro-RO').replace(/\./g,'-')}.csv`,'\ufeff'+[['Data','Ora','Nume','Utilizator','Acțiune','Detalii'],...R.map(e=>{const d=new Date(e.t);return[d.toLocaleDateString('ro-RO'),d.toLocaleTimeString('ro-RO'),e.n,e.u,e.a,e.d]})].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n'),'text/csv','#hMsg')};
+function renderUsers(){if(!ME)return;const L=Object.values(USERS).sort((a,b)=>a.name.localeCompare(b.name,'ro'));
+$('#uList').innerHTML='<thead><tr><th>Nume</th><th>Utilizator</th><th>Rol</th><th>Stare</th></tr></thead><tbody>'+L.map(U=>{const me=U.u===ME.u;return`<tr><td>${esc(U.name)}${me?' <span class="tag">tu</span>':''}</td><td>${esc(U.u)}</td><td>${me?ROLES[U.role]:`<select data-role="${esc(U.u)}" aria-label="Rol ${esc(U.name)}">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${k===U.role?'selected':''}>${v}</option>`).join('')}</select>`}</td><td>${me?'Activ':`<button data-act="${esc(U.u)}" style="min-height:36px;font-size:13px">${U.active===false?'Activează':'Dezactivează'}</button>`}</td></tr>`}).join('')+'</tbody>';
+$('#rU').innerHTML=L.map(U=>`<option value="${esc(U.u)}">${esc(U.name)} (${esc(U.u)})</option>`).join('')}
+const um=(t,ok)=>{$('#uMsg').className='msg '+(ok?'o':'e');$('#uMsg').textContent=t};
+$('#uList').onchange=e=>{const s=e.target.closest('[data-role]');if(!s||!isAdm())return;const U=USERS[s.dataset.role];if(!U)return;
+if(U.role==='admin'&&s.value!=='admin'&&actAdmins().length<2){s.value='admin';return um('Trebuie să rămână cel puțin un administrator activ.')}
+const o=U.role;U.role=s.value;saveAuth();log('Rol schimbat',`${U.name} (${U.u}): ${ROLES[o]} → ${ROLES[U.role]}`);um(`Rolul lui ${U.name} a fost schimbat.`,1);renderUsers()};
+$('#uList').onclick=e=>{const b=e.target.closest('[data-act]');if(!b||!isAdm())return;const U=USERS[b.dataset.act];if(!U)return;
+if(U.active!==false&&U.role==='admin'&&actAdmins().length<2)return um('Trebuie să rămână cel puțin un administrator activ.');
+U.active=U.active===false;saveAuth();log(U.active?'Cont activat':'Cont dezactivat',`${U.name} (${U.u})`);um(`Contul lui ${U.name} a fost ${U.active?'activat':'dezactivat'}.`,1);renderUsers()};
+$('#nGo').onclick=()=>{if(!isAdm())return;const n=$('#nN').value.trim(),u=uname($('#nU').value),p=$('#nP').value,r=$('#nR').value;
+if(!n||!u)return um('Completează numele și utilizatorul.');if(USERS[u])return um('Există deja acest utilizator.');if(p.length<6)return um('Parola trebuie să aibă minim 6 caractere.');
+USERS[u]=mkUser(n,u,r,p);saveAuth();log('Utilizator adăugat',`${n} (${u}), rol: ${ROLES[r]}`);['#nN','#nU','#nP'].forEach(s=>$(s).value='');um(`Am creat contul pentru ${n}. Utilizator: ${u}`,1);renderUsers()};
+$('#rGo').onclick=()=>{if(!isAdm())return;const U=USERS[$('#rU').value],p=$('#rP').value;if(!U)return;if(p.length<6)return um('Parola nouă trebuie să aibă minim 6 caractere.');
+U.salt=Math.random().toString(36).slice(2)+Date.now().toString(36);U.hash=hashPw(p,U.salt);saveAuth();log('Parolă resetată',`${U.name} (${U.u})`);$('#rP').value='';um(`Parola lui ${U.name} a fost schimbată.`,1)};
+$('#mGo').onclick=()=>{const m=$('#mMsg'),U=USERS[ME.u],o=$('#mO').value,p=$('#mP').value;m.className='msg e';
+if(hashPw(o,U.salt)!==U.hash)return void(m.textContent='Parola actuală nu e corectă.');if(p.length<6)return void(m.textContent='Parola nouă trebuie să aibă minim 6 caractere.');if(p!==$('#mP2').value)return void(m.textContent='Parolele noi nu coincid.');
+U.salt=Math.random().toString(36).slice(2)+Date.now().toString(36);U.hash=hashPw(p,U.salt);saveAuth();log('Parolă schimbată','Și-a schimbat propria parolă');['#mO','#mP','#mP2'].forEach(s=>$(s).value='');m.className='msg o';m.textContent='Parola a fost schimbată.'};
+
 try{const t=JSON.parse(localStorage.getItem('co-ui')||'{}');if(YEARS.includes(t.Y))Y=t.Y;if(t.M>=1&&t.M<=12)M=t.M}catch(e){}
 const saveUi=()=>{try{localStorage.setItem('co-ui',JSON.stringify({Y,M}))}catch(e){}};
 const people=()=>Object.values(S.people).sort((a,b)=>a.office-b.office||a.name.localeCompare(b.name,'ro'));
 const leavesY=y=>Object.values(S.leaves).filter(o=>S.people[o.pid]&&yr(o.start)===y).sort((a,b)=>a.start.localeCompare(b.start));
 const tagsOf=P=>`<span class="tag b${P.office==2?2:1}">B${P.office==2?2:1}</span>${P.gender==='F'?'<span class="tag">F</span>':''}${P.sb?'<span class="tag">SB</span>':''}${P.st?'<span class="tag">ȘT</span>':''}${P.teh?'<span class="tag">TEH</span>':''}${P.at?'<span class="tag">AT</span>':''}`;
 function setStatus(t){$('#status').textContent=t}
-function statusOk(){setStatus(MODE==='db'?'Salvat în cloud':'Salvat pe acest dispozitiv')}
+function statusOk(){setStatus('Salvat pe acest dispozitiv')}
 
 const LS='co-planner-v1';
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.people=j.people||{};S.leaves=j.leaves||{};S.cfg=mergeCfg(j.cfg)}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){setStatus('Nu s-a putut salva local')}}
-async function w(path,data){if(!ready||ro)throw new Error('ro');if(MODE==='db'){setStatus('Se salvează…');try{if(data===null)await db.doc(path).delete();else await db.doc(path).set(data);statusOk()}catch(e){if(e&&e.code==='invalid_argument'){ro=true;setStatus('Doar citire')}else setStatus('Nu s-a salvat. Încearcă din nou.');throw e}}else{saveLocal();statusOk()}}
-async function putPerson(P){S.people[P.id]=P;resetCache();renderAll();await w('people/'+P.id,P)}
-async function putLeave(L){S.leaves[L.id]=L;renderAll();await w('leaves/'+L.id,L)}
-async function rmLeave(id){delete S.leaves[id];renderAll();await w('leaves/'+id,null)}
-async function rmPerson(id){const ls=Object.values(S.leaves).filter(o=>o.pid===id);delete S.people[id];ls.forEach(o=>delete S.leaves[o.id]);renderAll();await w('people/'+id,null);for(const o of ls)await w('leaves/'+o.id,null)}
+async function w(path,data){if(!ready||!canEdit())throw new Error('ro');if(MODE==='db'){setStatus('Se salvează…');try{if(data===null)await db.doc(path).delete();else await db.doc(path).set(data);statusOk()}catch(e){if(e&&e.code==='invalid_argument'){ro=true;setStatus('Doar citire')}else setStatus('Nu s-a salvat. Încearcă din nou.');throw e}}else{saveLocal();statusOk()}}
+const lDesc=o=>{const P=S.people[o.pid];return`${P?P.name:'?'}: ${dmy(o.start)}–${dmy(lend(o))} (${o.days} zile)${o.exc?` [excepție: ${o.exc.crit}${o.exc.note?' – '+o.exc.note:''}]`:''}${o.req?' [solicitare importantă]':''}${o.note?' · notă: '+o.note:''}`};
+const PF=[['name','Nume',v=>v],['office','Birou',v=>'Birou '+v],['gender','Gen',v=>v==='F'?'Femeie':'Bărbat'],['ent','Drept',v=>v==37?'32+5':'38+5'],['sb','Șef birou',v=>v?'da':'nu'],['st','Șef tură',v=>v?'da':'nu'],['teh','Tehnic',v=>v?'da':'nu'],['at','Atestat',v=>v?'da':'nu'],['h1','C.O. prima săpt. 2026',v=>v?'da':'nu'],['h2','C.O. ultima săpt. 2026',v=>v?'da':'nu']];
+const pDesc=P=>`${P.name}, Birou ${P.office}, ${P.gender==='F'?'femeie':'bărbat'}, ${P.ent==37?'32+5':'38+5'}${[P.sb&&'SB',P.st&&'șef tură',P.teh&&'tehnic',P.at&&'atestat'].filter(Boolean).map(x=>', '+x).join('')}`;
+async function putPerson(P){if(!canEdit())throw new Error('ro');const prev=S.people[P.id]?{...S.people[P.id]}:null;S.people[P.id]=P;resetCache();renderAll();await w('people/'+P.id,P);
+if(prev){const ch=PF.filter(([k])=>!!prev[k]!==!!P[k]||(typeof P[k]!=='boolean'&&prev[k]!=P[k])).map(([k,l,f])=>`${l}: ${f(prev[k])} → ${f(P[k])}`);if(ch.length)log('Modificat persoană',`${P.name} — ${ch.join('; ')}`)}else log('Adăugat persoană',pDesc(P))}
+async function putLeave(L){if(!canEdit())throw new Error('ro');const prev=S.leaves[L.id]?lDesc(S.leaves[L.id]):null;S.leaves[L.id]=L;renderAll();await w('leaves/'+L.id,L);const now=lDesc(L);
+if(prev){if(prev!==now)log('Modificat concediu',`${prev} → ${now.replace(/^[^:]+: /,'')}`)}else log(L.exc?'Adăugat concediu (excepție)':'Adăugat concediu',now)}
+async function rmLeave(id){if(!canEdit())throw new Error('ro');const d=S.leaves[id]?lDesc(S.leaves[id]):id;delete S.leaves[id];renderAll();await w('leaves/'+id,null);log('Șters concediu',d)}
+async function rmPerson(id){if(!canEdit())throw new Error('ro');const P=S.people[id],ls=Object.values(S.leaves).filter(o=>o.pid===id);delete S.people[id];ls.forEach(o=>delete S.leaves[o.id]);renderAll();await w('people/'+id,null);for(const o of ls)await w('leaves/'+o.id,null);log('Șters persoană',`${P?P.name:id}${ls.length?` și cele ${ls.length} concedii ale sale`:''}`)}
 let cfgT=null;
-function putCfg(){resetCache();renderAll(true);clearTimeout(cfgT);cfgT=setTimeout(()=>w('cfg/main',JSON.parse(JSON.stringify(S.cfg))).catch(()=>{}),600)}
+function putCfg(){if(!isAdm())return;resetCache();renderAll(true);clearTimeout(cfgT);cfgT=setTimeout(()=>w('cfg/main',JSON.parse(JSON.stringify(S.cfg))).catch(()=>{}),600)}
 
 function renderStats(){const ls=leavesY(Y),ps=people();const days=ls.reduce((s,o)=>s+(+o.days||0),0),ent=ps.reduce((s,p)=>s+(+p.ent||0),0);
 const it=[[ps.length,'oameni în evidență'],[ls.length,`perioade programate în ${Y}`],[`${days}<small style="font-size:15px;color:var(--mu)"> / ${ent}</small>`,'zile C.O. programate'],[ls.filter(o=>o.exc).length,'excepții aprobate'],[ls.filter(o=>o.req).length,'solicitări importante']];
@@ -369,7 +470,7 @@ const LIMS=[['offTot','În afara verii: persoane în concediu',null],['offBir','
 function renderRules(force){const l=S.cfg.lim,a=document.activeElement;
 if(force||!$('#limT').contains(a))$('#limT').innerHTML='<thead><tr><th>Regula</th><th>De regulă</th><th>Maxim</th></tr></thead><tbody>'+LIMS.map(([k,t,wk])=>`<tr><td style="color:var(--ink)">${t}</td><td>${wk?`<input type="number" min="0" data-lim="${wk}" value="${l[wk]}" aria-label="${t}, de regulă">`:'—'}</td><td><input type="number" min="0" data-lim="${k}" value="${l[k]}" aria-label="${t}, maxim"></td></tr>`).join('')+'</tbody>';
 if(force||!$('#sumT').contains(a))$('#sumT').innerHTML=YEARS.map(y=>`<label>Vara ${y} începe pe<input type="date" data-sum="${y}" value="${sStart(y)}"></label><div class="sm mu" style="margin-top:-4px">${slots(y).map(s=>`${s.i+1}: ${dm(s.start)}–${dm(s.end)}`).join(' · ')}</div>`).join('');
-$('#holTT').textContent=`Sărbători legale ${Y}`;const auto=autoHol(Y),adds=S.cfg.holAdd.filter(h=>yr(h.d)===Y);
+if(!isAdm())setTimeout(()=>document.querySelectorAll('#limT input,#sumT input,#holL input,#holL button').forEach(x=>x.disabled=true));$('#holTT').textContent=`Sărbători legale ${Y}`;const auto=autoHol(Y),adds=S.cfg.holAdd.filter(h=>yr(h.d)===Y);
 $('#holL').innerHTML=auto.map(([d,n])=>`<li><label class="chk" style="min-height:36px"><input type="checkbox" data-hol="${d}" ${S.cfg.holOff.includes(d)?'':'checked'}> ${dm(d)} · ${WD[dow(d)]} · ${n}</label></li>`).join('')+adds.map(h=>`<li><span>${dm(h.d)} · ${WD[dow(h.d)]} · ${esc(h.n)} <span class="tag">adăugată</span></span><button data-hrm="${esc(h.d)}" style="min-height:36px;font-size:13px">Scoate</button></li>`).join('');
 $('#saveInfo').textContent=MODE==='db'?'Datele se salvează automat în cloud și sunt aceleași pe telefon și pe calculator.':'Datele se salvează în acest browser. Fă din când în când o copie de rezervă.'}
 function renderAll(force){fillSelects();renderPlan();renderVara();renderList();renderPeople();renderRules(force);renderReport();if($('#v-concedii').classList.contains('on'))updForm(true)}
@@ -399,15 +500,15 @@ function newP(){editP=null;$('#pfT').textContent='Adaugă o persoană';$('#pDel'
 function editPerson(id){const P=S.people[id];if(!P)return;editP=id;$('#pfT').textContent='Modifică persoana';$('#pDel').hidden=false;$('#pDel').textContent='Șterge persoana';$('#pName').value=P.name;$('#pOff').value=P.office==2?'2':'1';$('#pGen').value=P.gender==='F'?'F':'M';$('#pEnt').value=P.ent==37?'37':'43';
 $('#pSb').checked=!!P.sb;$('#pSt').checked=!!P.st;$('#pTeh').checked=!!P.teh;$('#pAt').checked=!!P.at;$('#pH1').checked=!!P.h1;$('#pH2').checked=!!P.h2;$('#pMsg').textContent='';$('#pName').focus();window.scrollTo({top:0})}
 
-const VIEWS=['plan','vara','concedii','oameni','raport','reguli'];
+const VIEWS=['plan','vara','concedii','oameni','raport','istoric','reguli'];
 function go(v){if(location.hash!=='#'+v)location.hash=v;else show()}
-function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'plan';VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='concedii')updForm(true);if(v==='raport'&&$('#rep').dataset.stale!=='')renderReport()}
+function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'plan';VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='concedii')updForm(true);if(v==='raport'&&$('#rep').dataset.stale!=='')renderReport();if(v==='istoric')renderLog();if(v==='reguli')renderUsers()}
 addEventListener('hashchange',show);
 
 $('#year').onchange=e=>{Y=+e.target.value;saveUi();renderAll(true)};
 $('#months').onclick=e=>{const b=e.target.closest('[data-m]');if(b){M=+b.dataset.m;saveUi();renderPlan()}};
-$('#gantt').onclick=e=>{const t=e.target.closest('td');if(!t)return;if(t.dataset.lid)editLeave(t.dataset.lid);else if(t.dataset.d)newLeave(t.dataset.pid,t.dataset.d)};
-$('#slots').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.lid)editLeave(b.dataset.lid);else if(b.dataset.slot)newLeave('',b.dataset.slot,14)};
+$('#gantt').onclick=e=>{const t=e.target.closest('td');if(!t)return;if(t.dataset.lid)editLeave(t.dataset.lid);else if(t.dataset.d&&canEdit())newLeave(t.dataset.pid,t.dataset.d)};
+$('#slots').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.lid)editLeave(b.dataset.lid);else if(b.dataset.slot&&canEdit())newLeave('',b.dataset.slot,14)};
 $('#lList').onclick=e=>{const b=e.target.closest('[data-lid]');if(b)editLeave(b.dataset.lid)};
 $('#lFilt').onchange=renderList;
 $('#lPid').onchange=()=>{const P=S.people[$('#lPid').value],s=$('#lStart').value;if(P&&s&&!$('#lDays').value)$('#lDays').value=inSummer(s)?14:rec(s,P);updForm()};
@@ -429,13 +530,13 @@ $('#pDel').onclick=async()=>{const b=$('#pDel'),n=Object.values(S.leaves).filter
 $('#bAdd').onclick=async()=>{const ns=[...new Set($('#bNames').value.split('\n').map(s=>s.trim().replace(/\s+/g,' ')).filter(Boolean))].filter(n=>!people().some(p=>p.name.toLowerCase()===n.toLowerCase()));
 if(!ns.length){$('#bMsg').className='msg e';$('#bMsg').textContent='Niciun nume nou de adăugat.';return}
 try{for(const n of ns)await putPerson({id:uid(),name:n,office:+$('#bOff').value,gender:$('#bGen').value,ent:+$('#bEnt').value,sb:false,st:false,teh:false,at:false,h1:false,h2:false});$('#bNames').value='';$('#bMsg').className='msg o';$('#bMsg').textContent=`Am adăugat ${ns.length} ${ns.length===1?'persoană':'persoane'}.`}catch(e){$('#bMsg').className='msg e';$('#bMsg').textContent='Nu s-au putut salva toți.'}};
-$('#limT').onchange=e=>{const i=e.target.closest('[data-lim]');if(!i)return;const v=parseInt(i.value,10);if(!(v>=0)){i.value=S.cfg.lim[i.dataset.lim];return}S.cfg.lim[i.dataset.lim]=v;putCfg()};
-$('#sumT').onchange=e=>{const i=e.target.closest('[data-sum]');if(!i||!/^\d{4}-\d\d-\d\d$/.test(i.value)||yr(i.value)!=+i.dataset.sum)return;S.cfg.summer[i.dataset.sum]=i.value;putCfg()};
-$('#holL').onchange=e=>{const i=e.target.closest('[data-hol]');if(!i)return;const d=i.dataset.hol;S.cfg.holOff=S.cfg.holOff.filter(x=>x!==d);if(!i.checked)S.cfg.holOff.push(d);putCfg()};
-$('#holL').onclick=e=>{const b=e.target.closest('[data-hrm]');if(!b)return;S.cfg.holAdd=S.cfg.holAdd.filter(h=>h.d!==b.dataset.hrm);putCfg()};
-$('#hAdd').onclick=()=>{const d=$('#hD').value;if(!/^\d{4}-\d\d-\d\d$/.test(d))return;S.cfg.holAdd=S.cfg.holAdd.filter(h=>h.d!==d).concat({d,n:$('#hN').value.trim()||'Zi liberă'});$('#hD').value='';$('#hN').value='';putCfg()};
+$('#limT').onchange=e=>{const i=e.target.closest('[data-lim]');if(!i||!isAdm())return;const v=parseInt(i.value,10),k=i.dataset.lim,o=S.cfg.lim[k];if(!(v>=0)){i.value=o;return}if(v===o)return;S.cfg.lim[k]=v;putCfg();log('Reguli modificate',`${i.getAttribute('aria-label')}: ${o} → ${v}`)};
+$('#sumT').onchange=e=>{const i=e.target.closest('[data-sum]');if(!i||!/^\d{4}-\d\d-\d\d$/.test(i.value)||yr(i.value)!=+i.dataset.sum)return;const o=sStart(+i.dataset.sum);S.cfg.summer[i.dataset.sum]=i.value;putCfg();log('Reguli modificate',`Începutul verii ${i.dataset.sum}: ${dmy(o)} → ${dmy(i.value)}`)};
+$('#holL').onchange=e=>{const i=e.target.closest('[data-hol]');if(!i)return;const d=i.dataset.hol;S.cfg.holOff=S.cfg.holOff.filter(x=>x!==d);if(!i.checked)S.cfg.holOff.push(d);putCfg();log('Reguli modificate',`Sărbătoare ${dmy(d)} ${i.checked?'activată':'dezactivată'}`)};
+$('#holL').onclick=e=>{const b=e.target.closest('[data-hrm]');if(!b)return;S.cfg.holAdd=S.cfg.holAdd.filter(h=>h.d!==b.dataset.hrm);putCfg();log('Reguli modificate',`Zi liberă scoasă: ${dmy(b.dataset.hrm)}`)};
+$('#hAdd').onclick=()=>{const d=$('#hD').value;if(!/^\d{4}-\d\d-\d\d$/.test(d))return;S.cfg.holAdd=S.cfg.holAdd.filter(h=>h.d!==d).concat({d,n:$('#hN').value.trim()||'Zi liberă'});log('Reguli modificate',`Zi liberă adăugată: ${dmy(d)} ${$('#hN').value.trim()||'Zi liberă'}`);$('#hD').value='';$('#hN').value='';putCfg()};
 
-async function offer(name,data,mime,sel){const m=$(sel||'#xMsg'),blob=data instanceof Blob?data:new Blob([data],{type:mime||'text/plain'});m.className='msg';m.textContent='';
+async function offer(name,data,mime,sel){if(ME)log('Export',name);const m=$(sel||'#xMsg'),blob=data instanceof Blob?data:new Blob([data],{type:mime||'text/plain'});m.className='msg';m.textContent='';
 if(!window.claude){try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);m.className='msg o';m.textContent=`Am salvat „${name}” în folderul de descărcări.`}catch(e){m.className='msg e';m.textContent='Nu s-a putut salva fișierul.'}return}
 try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:blob});m.className='msg o';m.textContent=`Am salvat „${name}”.`;return}}catch(e){if(e&&/declin|cancel|abort|denied/i.test(String(e.code||e.message)))return}
 if(typeof data==='string'){try{await navigator.clipboard.writeText(data);m.className='msg o';m.textContent='Nu pot descărca aici, așa că am copiat conținutul. Lipește-l într-un fișier '+name+'.';return}catch(e){}}
@@ -443,14 +544,17 @@ m.className='msg e';m.textContent='Descărcarea nu e disponibilă aici. Deschide
 $('#xCsv').onclick=()=>{const rows=[['Nume','Birou','Gen','Statut','Început','Sfârșit','Zile C.O.','Tip','Solicitare','Excepție','Notă']];
 for(const o of leavesY(Y)){const P=S.people[o.pid];rows.push([P.name,'Birou '+(P.office==2?2:1),P.gender==='F'?'F':'M',[P.sb&&'SB',P.st&&'Șef tură',P.teh&&'Tehnic',P.at&&'Atestat'].filter(Boolean).join(', '),dmy(o.start),dmy(lend(o)),o.days,inSummer(o.start)?'Vară interval '+(slotOf(o.start)+1):'Normal',o.req?'Da':'',o.exc?o.exc.crit+' - '+o.exc.note:'',o.note||''])}
 offer(`Plan concedii ${Y}.csv`,'﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n'),'text/csv')};
-$('#xJson').onclick=()=>offer(`Concedii copie ${new Date().toLocaleDateString('ro-RO').replace(/\./g,'-')}.json`,JSON.stringify({v:1,people:S.people,leaves:S.leaves,cfg:S.cfg},null,1),'application/json');
+$('#xJson').onclick=()=>offer(`Concedii copie ${new Date().toLocaleDateString('ro-RO').replace(/\./g,'-')}.json`,JSON.stringify({v:2,people:S.people,leaves:S.leaves,cfg:S.cfg,users:USERS,log:LOG},null,1),'application/json');
 let IMP=null;
 $('#xImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j||typeof j.people!=='object'||typeof j.leaves!=='object')throw 0;IMP=j;$('#impTxt').textContent=`Fișier: ${Object.keys(j.people).length} oameni, ${Object.keys(j.leaves).length} concedii.`;$('#impBox').hidden=false}catch(x){$('#xMsg').className='msg e';$('#xMsg').textContent='Fișierul nu e o copie de rezervă validă.'}};
-$('#impGo').onclick=async()=>{if(!IMP)return;const m=$('#xMsg');try{const ol=Object.keys(S.leaves),op=Object.keys(S.people);
+$('#impGo').onclick=async()=>{if(!IMP||!isAdm())return;const m=$('#xMsg');try{const ol=Object.keys(S.leaves),op=Object.keys(S.people);
 const P={},L={};for(const[k,p]of Object.entries(IMP.people)){if(!p||typeof p.name!=='string')continue;const id=String(p.id||k).replace(/[^A-Za-z0-9_.~:@+-]/g,'');P[id]={id,name:p.name.slice(0,80),office:p.office==2?2:1,gender:p.gender==='F'?'F':'M',ent:p.ent==37?37:43,sb:!!p.sb,st:!!p.st,teh:!!p.teh,at:!!p.at,h1:!!p.h1,h2:!!p.h2}}
 for(const[k,o]of Object.entries(IMP.leaves)){if(!o||!/^\d{4}-\d\d-\d\d$/.test(o.start))continue;const id=String(o.id||k).replace(/[^A-Za-z0-9_.~:@+-]/g,'');const pid=String(o.pid).replace(/[^A-Za-z0-9_.~:@+-]/g,'');if(!P[pid])continue;L[id]={id,pid,start:o.start,days:Math.max(1,Math.min(60,parseInt(o.days,10)||1)),req:!!o.req,note:String(o.note||'').slice(0,300),exc:o.exc?{crit:String(o.exc.crit||''),note:String(o.exc.note||''),at:String(o.exc.at||'')}:null}}
 S.people=P;S.leaves=L;S.cfg=mergeCfg(IMP.cfg);resetCache();renderAll(true);
 if(MODE==='db'){for(const k of ol)if(!L[k])await w('leaves/'+k,null);for(const k of op)if(!P[k])await w('people/'+k,null);for(const p of Object.values(P))await w('people/'+p.id,p);for(const o of Object.values(L))await w('leaves/'+o.id,o);await w('cfg/main',JSON.parse(JSON.stringify(S.cfg)))}else saveLocal();
+let nu=0;if(IMP.users&&typeof IMP.users==='object')for(const[k,U]of Object.entries(IMP.users)){const u=uname(k);if(!u||USERS[u]||!U||typeof U.hash!=='string'||typeof U.salt!=='string')continue;USERS[u]={u,name:String(U.name||u).slice(0,60),role:ROLES[U.role]?U.role:'viewer',salt:U.salt,hash:U.hash,active:U.active!==false,created:String(U.created||'')};nu++}saveAuth();
+if(Array.isArray(IMP.log)){const seen=new Set(LOG.map(e=>e.t+e.u+e.a+e.d));for(const e of IMP.log){if(!e||typeof e.t!=='string')continue;const x={t:e.t,u:String(e.u||'-'),n:String(e.n||'-'),a:String(e.a||''),d:String(e.d||'')};if(!seen.has(x.t+x.u+x.a+x.d)){LOG.push(x);seen.add(x.t+x.u+x.a+x.d)}}LOG.sort((a,b)=>a.t.localeCompare(b.t));saveLog()}
+log('Import date',`${Object.keys(P).length} oameni, ${Object.keys(L).length} concedii${nu?`, ${nu} utilizatori noi`:''}`);renderUsers();
 $('#impBox').hidden=true;IMP=null;m.className='msg o';m.textContent='Datele au fost importate.'}catch(x){m.className='msg e';m.textContent='Importul nu s-a terminat. Încearcă din nou.'}};
 
 const REPCSS=`.rep{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:16px}
@@ -555,20 +659,10 @@ $('#rHtml').onclick=()=>offer(`Raport concedii ${Y}.html`,reportDoc(),'text/html
 function setReady(){if(ready)return;ready=true;statusOk();renderAll(true)}
 {const n=document.getElementById('nojs');if(n)n.remove()}
 show();renderAll(true);
-(async()=>{let d=null;try{if(window.claude&&window.claude.use)d=await Promise.race([window.claude.use('db'),new Promise(r=>setTimeout(()=>r(null),20000))])}catch(e){d=null}
-if(!d){MODE='local';loadLocal();resetCache();setReady();return}
-db=d;MODE='db';const got={p:0,l:0,c:0};let fresh=false;const T=setTimeout(()=>{if(!fresh)setStatus('Datele nu se pot încărca încă…')},10000);
-const done=(snap)=>{if(snap&&snap.metadata&&!snap.metadata.fromCache)fresh=true;if(got.p&&got.l&&got.c){if(fresh){clearTimeout(T);setReady()}}resetCache();renderAll()};
-const fail=e=>{clearTimeout(T);setStatus('Datele nu sunt disponibile');};
-db.collection('people').onSnapshot(s=>{const o={};s.docs.forEach(x=>{const v=x.data();if(v&&typeof v.name==='string')o[x.id]={...v,id:x.id}});S.people=o;got.p=1;done(s)},fail);
-db.collection('leaves').onSnapshot(s=>{const o={};s.docs.forEach(x=>{const v=x.data();if(v&&/^\d{4}-\d\d-\d\d$/.test(v.start))o[x.id]={...v,id:x.id}});S.leaves=o;got.l=1;done(s)},fail);
-db.doc('cfg/main').onSnapshot(s=>{S.cfg=mergeCfg(s.exists?s.data():null);got.c=1;done(s)},fail);
-try{const u=await window.claude.use('user');if(u&&u.can){const c=await u.can('data.write');if(c===false){ro=true;setStatus('Doar citire')}}}catch(e){}
-})();
-(async()=>{try{const d=window.claude&&await window.claude.use('desktop');if(!d||!d.install)return;const st=await d.install.state();const b=$('#inst');if(st==='available'){b.hidden=false;b.onclick=()=>d.install.request().catch(()=>{})}else if(st==='installed'&&d.install.open){b.hidden=false;b.textContent='Deschide aplicația';b.onclick=()=>d.install.open()}}catch(e){}})();
+
+MODE='local';loadLocal();resetCache();setReady();startAuth();
 }
 </script>
-<script>if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 <script>if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
 </html>
